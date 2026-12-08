@@ -278,6 +278,23 @@ body {
   margin-bottom: 10px;
 }
 
+.menu-brand {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-width: 0;
+}
+
+.menu-brand-icon {
+  width: 56px;
+  height: 56px;
+  border-radius: 14px;
+  border: 1px solid rgba(56, 189, 248, 0.28);
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.35);
+  object-fit: cover;
+  flex-shrink: 0;
+}
+
 .player-summary {
   display: flex;
   flex-direction: column;
@@ -962,6 +979,16 @@ body {
 }
 
 @media (max-width: 480px) {
+  .menu-brand {
+    gap: 11px;
+  }
+
+  .menu-brand-icon {
+    width: 46px;
+    height: 46px;
+    border-radius: 12px;
+  }
+
   .key-row {
     flex-wrap: wrap;
     gap: 3px;
