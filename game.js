@@ -252,7 +252,9 @@ const startNameInput = document.getElementById('start-name-input');
 const modeKidBtn = document.getElementById('mode-kid');
 const modeAdultBtn = document.getElementById('mode-adult');
 const savedPlayersWrapEl = document.getElementById('saved-players-wrap');
+const savedPlayersLabelEl = document.getElementById('saved-players-label');
 const savedPlayersListEl = document.getElementById('saved-players-list');
+const btnManagePlayers = document.getElementById('btn-manage-players');
 
 const levelGridEl = document.getElementById('level-grid');
 const previewTitleEl = document.getElementById('preview-title');
@@ -294,6 +296,12 @@ const btnSortName = document.getElementById('sort-by-name');
 const btnSortScore = document.getElementById('sort-by-score');
 const btnLbClose = document.getElementById('btn-lb-close');
 const btnLbBack = document.getElementById('btn-lb-back');
+
+const deleteConfirmScreen = document.getElementById('screen-delete-confirm');
+const deleteConfirmDescEl = document.getElementById('delete-confirm-desc');
+const deleteConfirmMetaEl = document.getElementById('delete-confirm-meta');
+const btnDeleteCancel = document.getElementById('btn-delete-cancel');
+const btnDeleteConfirm = document.getElementById('btn-delete-confirm');
 
 const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
 
@@ -617,6 +625,9 @@ const game = {
   selectedLevel: 1,
   selectedMode: 'kid', // kid | adult
   save: loadSaveData(),
+  savedPlayersEditMode: false,
+  pendingDeletePlayerKey: '',
+  lastFocusedBeforeConfirm: null,
   leaderboardSort: 'name', // name | score
   leaderboardReturnTo: 'MENU',
 
@@ -872,32 +883,249 @@ function getSortedPlayers(sortMode) {
   return list;
 }
 
+function createCloseIconSvg() {
+  const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+  svg.setAttribute('width', '14');
+  svg.setAttribute('height', '14');
+  svg.setAttribute('viewBox', '0 0 24 24');
+  svg.setAttribute('fill', 'none');
+  svg.setAttribute('stroke', 'currentColor');
+  svg.setAttribute('stroke-width', '2.5');
+  svg.setAttribute('stroke-linecap', 'round');
+  svg.setAttribute('aria-hidden', 'true');
+
+  const p1 = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+  p1.setAttribute('d', 'M18 6L6 18M6 6l12 12');
+  svg.appendChild(p1);
+  return svg;
+}
+
+function createTrashIconSvg() {
+  const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+  svg.setAttribute('width', '16');
+  svg.setAttribute('height', '16');
+  svg.setAttribute('viewBox', '0 0 24 24');
+  svg.setAttribute('fill', 'none');
+  svg.setAttribute('stroke', 'currentColor');
+  svg.setAttribute('stroke-width', '2');
+  svg.setAttribute('stroke-linecap', 'round');
+  svg.setAttribute('stroke-linejoin', 'round');
+  svg.setAttribute('aria-hidden', 'true');
+
+  const paths = [
+    'M3 6h18',
+    'M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6',
+    'M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2',
+    'M10 11v6',
+    'M14 11v6',
+  ];
+  for (const d of paths) {
+    const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+    path.setAttribute('d', d);
+    svg.appendChild(path);
+  }
+  return svg;
+}
+
+function attachLongPressDelete(element, player, ignoreSelector = '') {
+  let timerId = null;
+  let startX = 0;
+  let startY = 0;
+  let longPressTriggered = false;
+
+  const cancelHold = () => {
+    if (timerId !== null) {
+      clearTimeout(timerId);
+      timerId = null;
+    }
+    element.classList.remove('is-holding');
+  };
+
+  element.addEventListener('pointerdown', (event) => {
+    if (event.button !== 0) return;
+    if (
+      ignoreSelector &&
+      event.target instanceof Element &&
+      event.target.closest(ignoreSelector)
+    ) {
+      return;
+    }
+
+    longPressTriggered = false;
+    startX = event.clientX;
+    startY = event.clientY;
+    element.classList.add('is-holding');
+
+    timerId = setTimeout(() => {
+      timerId = null;
+      longPressTriggered = true;
+      element.classList.remove('is-holding');
+      if (typeof navigator.vibrate === 'function') {
+        navigator.vibrate(18);
+      }
+      openDeleteConfirm(player);
+    }, 480);
+  });
+
+  element.addEventListener('pointermove', (event) => {
+    if (timerId === null) return;
+    if (
+      Math.abs(event.clientX - startX) > 10 ||
+      Math.abs(event.clientY - startY) > 10
+    ) {
+      cancelHold();
+    }
+  });
+
+  element.addEventListener('pointerup', cancelHold);
+  element.addEventListener('pointercancel', cancelHold);
+  element.addEventListener('pointerleave', cancelHold);
+
+  element.addEventListener(
+    'click',
+    (event) => {
+      if (!longPressTriggered) return;
+      event.preventDefault();
+      event.stopPropagation();
+      longPressTriggered = false;
+    },
+    true
+  );
+
+  element.addEventListener('contextmenu', (event) => {
+    event.preventDefault();
+  });
+}
+
+function openDeleteConfirm(player) {
+  if (!player || !deleteConfirmScreen) return;
+  const key = getPlayerKey(player.name);
+  if (!game.save.players[key]) return;
+
+  game.pendingDeletePlayerKey = key;
+  game.lastFocusedBeforeConfirm =
+    document.activeElement instanceof HTMLElement ? document.activeElement : null;
+
+  deleteConfirmDescEl.textContent = `„${player.name}“ wird dauerhaft von diesem Gerät gelöscht. Das kann nicht rückgängig gemacht werden.`;
+  deleteConfirmMetaEl.textContent = `${getModeLabel(player.mode)} · Level ${player.unlockedLevel} · ${player.totalScore} Punkte`;
+
+  deleteConfirmScreen.classList.remove('hidden');
+  btnDeleteCancel.focus();
+}
+
+function closeDeleteConfirm(restoreFocus = true) {
+  game.pendingDeletePlayerKey = '';
+  if (deleteConfirmScreen) {
+    deleteConfirmScreen.classList.add('hidden');
+  }
+  if (
+    restoreFocus &&
+    game.lastFocusedBeforeConfirm &&
+    game.lastFocusedBeforeConfirm.isConnected
+  ) {
+    game.lastFocusedBeforeConfirm.focus();
+  }
+  game.lastFocusedBeforeConfirm = null;
+}
+
+function deletePlayerProfile(playerKey) {
+  if (!playerKey || !game.save.players[playerKey]) return false;
+
+  const wasActive = game.save.activePlayerKey === playerKey;
+  delete game.save.players[playerKey];
+
+  if (wasActive) {
+    game.save.activePlayerKey = '';
+    game.selectedLevel = 1;
+    startNameInput.value = '';
+    setModeSwitch('kid');
+  }
+
+  if (
+    game.pendingEndResult &&
+    getPlayerKey(game.pendingEndResult.playerName) === playerKey
+  ) {
+    game.pendingEndResult = null;
+    if (game.leaderboardReturnTo === 'ENDED') {
+      game.leaderboardReturnTo = 'MENU';
+    }
+  }
+
+  if (Object.keys(game.save.players).length === 0) {
+    game.savedPlayersEditMode = false;
+  }
+
+  persistSaveData(game.save);
+  renderMenu();
+  if (!leaderboardScreen.classList.contains('hidden')) {
+    renderLeaderboard();
+  }
+  return true;
+}
+
 function renderSavedPlayers() {
   const players = getSortedPlayers('name');
   savedPlayersListEl.innerHTML = '';
 
   if (players.length === 0) {
+    game.savedPlayersEditMode = false;
     savedPlayersWrapEl.classList.add('hidden');
+    savedPlayersWrapEl.classList.remove('is-managing');
     return;
   }
 
   savedPlayersWrapEl.classList.remove('hidden');
+  savedPlayersWrapEl.classList.toggle('is-managing', game.savedPlayersEditMode);
+  if (savedPlayersLabelEl) {
+    savedPlayersLabelEl.textContent = game.savedPlayersEditMode
+      ? 'Profil zum Löschen antippen:'
+      : 'Gespeicherte Spieler:';
+  }
+  if (btnManagePlayers) {
+    btnManagePlayers.textContent = game.savedPlayersEditMode ? 'Fertig' : 'Verwalten';
+    btnManagePlayers.classList.toggle('is-active', game.savedPlayersEditMode);
+    btnManagePlayers.setAttribute('aria-pressed', String(game.savedPlayersEditMode));
+  }
+
   const activeKey = game.save.activePlayerKey;
 
   for (const player of players) {
     const pKey = getPlayerKey(player.name);
-    const btn = document.createElement('button');
-    btn.type = 'button';
-    btn.className = 'player-btn tabular';
-    if (pKey === activeKey) {
-      btn.classList.add('is-active');
+    const chip = document.createElement('div');
+    chip.className = 'player-chip';
+    if (pKey === activeKey && !game.savedPlayersEditMode) {
+      chip.classList.add('is-active');
     }
-    btn.textContent = `${player.name} · ${getModeLabel(player.mode, true)} (L${player.unlockedLevel})`;
-    btn.addEventListener('click', () => {
+
+    const selectBtn = document.createElement('button');
+    selectBtn.type = 'button';
+    selectBtn.className = 'player-btn tabular';
+    selectBtn.textContent = `${player.name} · ${getModeLabel(player.mode, true)} (L${player.unlockedLevel})`;
+    selectBtn.addEventListener('click', () => {
       audio.ensureContext();
+      if (game.savedPlayersEditMode) {
+        openDeleteConfirm(player);
+        return;
+      }
       activatePlayer(player.name, false, null);
     });
-    savedPlayersListEl.appendChild(btn);
+
+    const deleteBtn = document.createElement('button');
+    deleteBtn.type = 'button';
+    deleteBtn.className = 'player-delete-btn';
+    deleteBtn.setAttribute('aria-label', `Profil ${player.name} löschen`);
+    deleteBtn.setAttribute('title', `Profil ${player.name} löschen`);
+    deleteBtn.appendChild(createCloseIconSvg());
+    deleteBtn.addEventListener('click', (event) => {
+      event.stopPropagation();
+      audio.ensureContext();
+      openDeleteConfirm(player);
+    });
+
+    chip.appendChild(selectBtn);
+    chip.appendChild(deleteBtn);
+    attachLongPressDelete(chip, player, '.player-delete-btn');
+    savedPlayersListEl.appendChild(chip);
   }
 }
 
@@ -1047,6 +1275,9 @@ function renderLeaderboard() {
     left.appendChild(nameEl);
     left.appendChild(dateEl);
 
+    const side = document.createElement('div');
+    side.className = 'lb-row-side';
+
     const right = document.createElement('div');
     right.className = 'lb-row-right';
 
@@ -1061,8 +1292,24 @@ function renderLeaderboard() {
     right.appendChild(scoreEl);
     right.appendChild(levelEl);
 
+    const deleteBtn = document.createElement('button');
+    deleteBtn.type = 'button';
+    deleteBtn.className = 'lb-delete-btn';
+    deleteBtn.setAttribute('aria-label', `Profil ${player.name} löschen`);
+    deleteBtn.setAttribute('title', `Profil ${player.name} löschen`);
+    deleteBtn.appendChild(createTrashIconSvg());
+    deleteBtn.addEventListener('click', (event) => {
+      event.stopPropagation();
+      audio.ensureContext();
+      openDeleteConfirm(player);
+    });
+
+    side.appendChild(right);
+    side.appendChild(deleteBtn);
+
     row.appendChild(left);
-    row.appendChild(right);
+    row.appendChild(side);
+    attachLongPressDelete(row, player, '.lb-delete-btn');
     lbListEl.appendChild(row);
   });
 }
@@ -1887,7 +2134,10 @@ window.addEventListener('keydown', (event) => {
   }
 
   if (event.key === 'Escape') {
-    if (game.state === 'PLAYING') {
+    if (deleteConfirmScreen && !deleteConfirmScreen.classList.contains('hidden')) {
+      event.preventDefault();
+      closeDeleteConfirm(true);
+    } else if (game.state === 'PLAYING') {
       event.preventDefault();
       pauseGame();
     } else if (game.state === 'PAUSED') {
@@ -1981,10 +2231,44 @@ playerSelectForm.addEventListener('submit', (event) => {
     startNameInput.focus();
     return;
   }
+  game.savedPlayersEditMode = false;
   activatePlayer(cleanName, false, game.selectedMode);
 });
 
-btnStart.addEventListener('click', startGame);
+if (btnManagePlayers) {
+  btnManagePlayers.addEventListener('click', () => {
+    audio.ensureContext();
+    game.savedPlayersEditMode = !game.savedPlayersEditMode;
+    renderSavedPlayers();
+  });
+}
+
+if (btnDeleteCancel) {
+  btnDeleteCancel.addEventListener('click', () => closeDeleteConfirm(true));
+}
+
+if (btnDeleteConfirm) {
+  btnDeleteConfirm.addEventListener('click', () => {
+    const keyToDelete = game.pendingDeletePlayerKey;
+    closeDeleteConfirm(false);
+    if (keyToDelete) {
+      deletePlayerProfile(keyToDelete);
+    }
+  });
+}
+
+if (deleteConfirmScreen) {
+  deleteConfirmScreen.addEventListener('click', (event) => {
+    if (event.target === deleteConfirmScreen) {
+      closeDeleteConfirm(true);
+    }
+  });
+}
+
+btnStart.addEventListener('click', () => {
+  game.savedPlayersEditMode = false;
+  startGame();
+});
 btnRetry.addEventListener('click', startGame);
 btnNextLevel.addEventListener('click', () => {
   const player = getActivePlayer();

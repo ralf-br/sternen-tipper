@@ -178,7 +178,19 @@
             </form>
 
             <div id="saved-players-wrap" class="saved-players-wrap hidden">
-              <span class="saved-players-label">Gespeicherte Spieler:</span>
+              <div class="saved-players-header">
+                <span id="saved-players-label" class="saved-players-label">
+                  Gespeicherte Spieler:
+                </span>
+                <button
+                  id="btn-manage-players"
+                  type="button"
+                  class="saved-players-manage-btn"
+                  aria-pressed="false"
+                >
+                  Verwalten
+                </button>
+              </div>
               <div id="saved-players-list" class="saved-players-list"></div>
             </div>
           </div>
@@ -371,6 +383,31 @@
           <div class="lb-footer">
             <button id="btn-lb-back" type="button" class="btn btn-primary">
               Zurück zum Spiel
+            </button>
+          </div>
+        </section>
+      </div>
+
+      <!-- Bestätigungs-Dialog zum Löschen eines Spielerprofils -->
+      <div
+        id="screen-delete-confirm"
+        class="overlay-screen overlay-modal hidden"
+        role="alertdialog"
+        aria-modal="true"
+        aria-labelledby="delete-confirm-title"
+        aria-describedby="delete-confirm-desc"
+      >
+        <section class="panel compact-panel confirm-panel">
+          <p class="kicker kicker-danger">Profil entfernen</p>
+          <h2 id="delete-confirm-title" class="panel-title">Spielerprofil löschen?</h2>
+          <p id="delete-confirm-desc" class="intro-text"></p>
+          <div id="delete-confirm-meta" class="confirm-meta tabular"></div>
+          <div class="action-row">
+            <button id="btn-delete-cancel" type="button" class="btn btn-secondary">
+              Abbrechen
+            </button>
+            <button id="btn-delete-confirm" type="button" class="btn btn-danger">
+              Profil löschen
             </button>
           </div>
         </section>

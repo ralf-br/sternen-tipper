@@ -398,9 +398,16 @@ body {
 
 .saved-players-wrap {
   display: flex;
-  flex-wrap: wrap;
-  align-items: center;
+  flex-direction: column;
+  align-items: stretch;
   gap: 8px;
+}
+
+.saved-players-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
 }
 
 .saved-players-label {
@@ -408,39 +415,174 @@ body {
   color: var(--text-muted);
 }
 
+.saved-players-wrap.is-managing .saved-players-label {
+  color: var(--danger);
+  font-weight: 600;
+}
+
+.saved-players-manage-btn {
+  padding: 4px 10px;
+  min-height: 28px;
+  font-family: inherit;
+  font-size: 12.5px;
+  font-weight: 700;
+  color: var(--sky);
+  background: rgba(56, 189, 248, 0.1);
+  border: 1px solid rgba(56, 189, 248, 0.28);
+  border-radius: 7px;
+  cursor: pointer;
+  white-space: nowrap;
+  touch-action: manipulation;
+  transition: background-color 140ms ease, border-color 140ms ease, color 140ms ease;
+}
+
+.saved-players-manage-btn:hover {
+  background: rgba(56, 189, 248, 0.18);
+}
+
+.saved-players-manage-btn.is-active {
+  color: var(--accent);
+  background: rgba(245, 158, 11, 0.16);
+  border-color: rgba(245, 158, 11, 0.45);
+}
+
+.saved-players-manage-btn:focus-visible {
+  outline: 3px solid var(--sky);
+  outline-offset: 2px;
+}
+
 .saved-players-list {
   display: flex;
   flex-wrap: wrap;
-  gap: 6px;
+  gap: 7px;
+}
+
+.player-chip {
+  position: relative;
+  display: inline-flex;
+  align-items: stretch;
+  overflow: hidden;
+  background: var(--surface-card);
+  border: 1px solid var(--border-subtle);
+  border-radius: 9px;
+  -webkit-touch-callout: none;
+  user-select: none;
+  touch-action: manipulation;
+  transition: background-color 140ms ease, border-color 140ms ease, transform 140ms ease;
+}
+
+.player-chip::after,
+.lb-row::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: rgba(248, 113, 113, 0.24);
+  transform-origin: left center;
+  transform: scaleX(0);
+  pointer-events: none;
+  transition: transform 0ms linear;
+}
+
+.player-chip.is-holding,
+.lb-row.is-holding {
+  border-color: rgba(248, 113, 113, 0.72);
+  transform: scale(0.985);
+}
+
+.player-chip.is-holding::after,
+.lb-row.is-holding::after {
+  transform: scaleX(1);
+  transition: transform 480ms linear;
+}
+
+.player-chip:hover {
+  background: var(--surface-card-hover);
+}
+
+.player-chip.is-active {
+  border-color: var(--accent);
+  background: rgba(245, 158, 11, 0.16);
+}
+
+.saved-players-wrap.is-managing .player-chip {
+  border-color: rgba(248, 113, 113, 0.48);
+  background: rgba(127, 29, 29, 0.22);
+}
+
+.saved-players-wrap.is-managing .player-chip:hover {
+  border-color: var(--danger);
+  background: rgba(127, 29, 29, 0.36);
 }
 
 .player-btn {
-  padding: 6px 12px;
+  position: relative;
+  z-index: 1;
+  padding: 6px 11px;
+  min-height: 34px;
   font-family: inherit;
   font-size: 13.5px;
   font-weight: 600;
   color: var(--text-main);
-  background: var(--surface-card);
-  border: 1px solid var(--border-subtle);
-  border-radius: 8px;
+  background: transparent;
+  border: 0;
   cursor: pointer;
   white-space: nowrap;
-  transition: background-color 140ms ease, border-color 140ms ease;
+  -webkit-touch-callout: none;
+  user-select: none;
+  touch-action: manipulation;
 }
 
-.player-btn:hover {
-  background: var(--surface-card-hover);
-}
-
-.player-btn.is-active {
-  border-color: var(--accent);
-  background: rgba(245, 158, 11, 0.16);
+.player-chip.is-active .player-btn {
   color: var(--accent);
 }
 
-.player-btn:focus-visible {
-  outline: 3px solid var(--sky);
-  outline-offset: 2px;
+.player-delete-btn {
+  position: relative;
+  z-index: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  min-height: 34px;
+  padding: 0;
+  color: var(--text-dim);
+  background: transparent;
+  border: 0;
+  border-left: 1px solid rgba(148, 163, 184, 0.18);
+  cursor: pointer;
+  touch-action: manipulation;
+  transition: background-color 140ms ease, color 140ms ease;
+}
+
+.player-delete-btn:hover,
+.player-delete-btn:focus-visible {
+  color: #ffffff;
+  background: rgba(220, 38, 38, 0.85);
+}
+
+.saved-players-wrap.is-managing .player-delete-btn {
+  display: inline-flex;
+  color: var(--danger);
+  background: rgba(248, 113, 113, 0.14);
+  border-left-color: rgba(248, 113, 113, 0.28);
+}
+
+.saved-players-wrap.is-managing .player-delete-btn:hover {
+  color: #ffffff;
+  background: #dc2626;
+}
+
+.player-btn:focus-visible,
+.player-delete-btn:focus-visible,
+.lb-delete-btn:focus-visible {
+  outline: 2px solid var(--sky);
+  outline-offset: -2px;
+}
+
+@media (hover: none), (pointer: coarse) {
+  .saved-players-wrap:not(.is-managing) .player-delete-btn {
+    display: none;
+  }
 }
 
 /* Level 1-10 Auswahl-Raster */
@@ -655,6 +797,40 @@ body {
   color: var(--accent);
 }
 
+.btn-danger {
+  background: #dc2626;
+  color: #ffffff;
+  border-color: rgba(248, 113, 113, 0.45);
+}
+
+.btn-danger:hover {
+  background: #ef4444;
+}
+
+.overlay-modal {
+  z-index: 30;
+  background: rgba(7, 11, 24, 0.72);
+  backdrop-filter: blur(4px);
+}
+
+.kicker-danger {
+  color: var(--danger);
+}
+
+.confirm-meta {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 8px 14px;
+  margin: 0 auto 18px;
+  background: var(--surface-card);
+  border: 1px solid var(--border-subtle);
+  border-radius: 10px;
+  font-size: 13.5px;
+  font-weight: 700;
+  color: var(--text-main);
+}
+
 /* Statistik & Speichern am Rundenende */
 .stats-grid {
   display: grid;
@@ -801,6 +977,8 @@ body {
 }
 
 .lb-row {
+  position: relative;
+  overflow: hidden;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -809,6 +987,9 @@ body {
   background: var(--surface-card);
   border: 1px solid var(--border-subtle);
   border-radius: 10px;
+  -webkit-touch-callout: none;
+  user-select: none;
+  transition: border-color 140ms ease, transform 140ms ease;
 }
 
 .lb-row.is-own {
@@ -817,20 +998,33 @@ body {
 }
 
 .lb-row-left {
+  position: relative;
+  z-index: 1;
   display: flex;
   flex-direction: column;
   gap: 2px;
+  min-width: 0;
 }
 
 .lb-player-name {
   font-size: 16px;
   font-weight: 700;
   color: var(--text-main);
+  overflow-wrap: anywhere;
 }
 
 .lb-player-date {
   font-size: 12.5px;
   color: var(--text-dim);
+}
+
+.lb-row-side {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-shrink: 0;
 }
 
 .lb-row-right {
@@ -850,6 +1044,29 @@ body {
 .lb-level-info {
   font-size: 12.5px;
   color: var(--text-muted);
+}
+
+.lb-delete-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  color: var(--text-dim);
+  background: rgba(15, 23, 42, 0.55);
+  border: 1px solid var(--border-subtle);
+  border-radius: 8px;
+  cursor: pointer;
+  flex-shrink: 0;
+  touch-action: manipulation;
+  transition: background-color 140ms ease, border-color 140ms ease, color 140ms ease;
+}
+
+.lb-delete-btn:hover {
+  color: #ffffff;
+  background: #dc2626;
+  border-color: rgba(248, 113, 113, 0.65);
 }
 
 .lb-empty {
@@ -1019,7 +1236,12 @@ body {
   .lb-row {
     flex-direction: column;
     align-items: flex-start;
-    gap: 6px;
+    gap: 8px;
+  }
+
+  .lb-row-side {
+    width: 100%;
+    justify-content: space-between;
   }
 
   .lb-row-right {
@@ -1031,7 +1253,11 @@ body {
 @media (prefers-reduced-motion: reduce) {
   .level-card,
   .btn,
-  .celebration-banner {
+  .celebration-banner,
+  .player-chip,
+  .player-chip::after,
+  .lb-row,
+  .lb-row::after {
     transition: none;
     animation: none;
   }
