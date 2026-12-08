@@ -1,0 +1,329 @@
+<!doctype html>
+<html lang="de">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Sternen-Tipper – Weltraum-Tippspiel</title>
+    <meta
+      name="description"
+      content="Ein schnelles Weltraum-Tippspiel für die deutsche QWERTZ-Tastatur."
+    />
+    <meta property="og:title" content="Sternen-Tipper – Weltraum-Tippspiel" />
+    <meta
+      property="og:description"
+      content="Ein schnelles Weltraum-Tippspiel für die deutsche QWERTZ-Tastatur."
+    />
+    <meta property="og:type" content="website" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="stylesheet" href="/style.css" />
+  </head>
+  <body>
+    <div id="app" class="app-shell">
+      <canvas id="space-canvas" aria-label="Weltraum-Spielfeld"></canvas>
+
+      <!-- Obere Spiel-Leiste (im Spiel sichtbar) -->
+      <header id="hud" class="hud hidden" aria-label="Spielstand">
+        <div class="hud-group">
+          <span id="hud-player" class="hud-player">Spieler</span>
+          <span class="hud-sep" aria-hidden="true">·</span>
+          <span id="hud-level" class="hud-label">Level 1</span>
+          <span class="hud-sep" aria-hidden="true">·</span>
+          <span id="hud-wave" class="hud-value tabular">0 / 20</span>
+          <span class="hud-sep" aria-hidden="true">·</span>
+          <span id="hud-accuracy" class="hud-value tabular">100 %</span>
+          <span class="hud-sep" aria-hidden="true">·</span>
+          <span id="hud-shields" class="hud-shields" aria-label="Schutzschilde">
+            Schilde: <strong id="hud-shields-count" class="tabular">5</strong>/5
+          </span>
+        </div>
+
+        <div class="hud-center">
+          <span class="hud-score-wrap">
+            Punkte: <strong id="hud-score" class="hud-score tabular">0</strong>
+          </span>
+          <span id="hud-combo" class="hud-combo hidden tabular">Serie 2×</span>
+        </div>
+
+        <div class="hud-actions">
+          <button
+            id="btn-sound"
+            type="button"
+            class="btn btn-ghost"
+            aria-pressed="false"
+            title="Ton an oder aus"
+          >
+            Ton: An
+          </button>
+          <button id="btn-pause" type="button" class="btn btn-ghost">
+            Pause
+          </button>
+        </div>
+      </header>
+
+      <!-- Glückwunsch-Banner-Animation bei Level-Aufstieg -->
+      <div id="celebration-banner" class="celebration-banner hidden" aria-live="polite">
+        <p id="celebration-kicker" class="celebration-kicker">Geschafft!</p>
+        <h2 id="celebration-title" class="celebration-title">Glückwunsch! Neues Level!</h2>
+        <p id="celebration-sub" class="celebration-sub">Level 2 ist jetzt freigeschaltet.</p>
+      </div>
+
+      <!-- Startbildschirm mit Spieler-Auswahl & Level 1-10 -->
+      <main id="screen-menu" class="overlay-screen">
+        <section class="panel menu-panel" aria-labelledby="game-title">
+          <div class="menu-header-row">
+            <div>
+              <p class="kicker">Deutsches QWERTZ-Tippspiel · Level 1 bis 10</p>
+              <h1 id="game-title" class="game-title">Sternen-Tipper</h1>
+            </div>
+            <div class="player-summary" id="menu-player-summary">
+              <span id="menu-summary-label" class="summary-label">Gesamthighscore</span>
+              <strong id="menu-total-score" class="summary-value tabular">0 Punkte</strong>
+            </div>
+          </div>
+
+          <!-- Spieler wählen oder Namen eintippen -->
+          <div class="player-bar">
+            <form id="player-select-form" class="player-form">
+              <label for="start-name-input" class="player-form-label">
+                Wer spielt?
+              </label>
+              <div class="player-input-row">
+                <input
+                  id="start-name-input"
+                  type="text"
+                  maxlength="20"
+                  autocomplete="nickname"
+                  placeholder="Namen eintippen (z. B. Leo)"
+                  class="name-input"
+                />
+                <div class="segmented" role="radiogroup" aria-label="Modus wählen">
+                  <button
+                    id="mode-kid"
+                    type="button"
+                    class="seg-btn is-active"
+                    data-mode="kid"
+                    role="radio"
+                    aria-checked="true"
+                  >
+                    Kind
+                  </button>
+                  <button
+                    id="mode-adult"
+                    type="button"
+                    class="seg-btn"
+                    data-mode="adult"
+                    role="radio"
+                    aria-checked="false"
+                  >
+                    Erwachsener
+                  </button>
+                </div>
+                <button type="submit" class="btn btn-secondary">
+                  Spieler wählen
+                </button>
+              </div>
+            </form>
+
+            <div id="saved-players-wrap" class="saved-players-wrap hidden">
+              <span class="saved-players-label">Gespeicherte Spieler:</span>
+              <div id="saved-players-list" class="saved-players-list"></div>
+            </div>
+          </div>
+
+          <p class="intro-text">
+            Schieße alle 20 Ziele pro Level ab! Mit mindestens <strong>90 %</strong>
+            Trefferquote schaltest du das nächste Level für deinen Namen frei.
+          </p>
+
+          <div
+            id="level-grid"
+            class="level-grid"
+            role="radiogroup"
+            aria-label="Level 1 bis 10 auswählen"
+          ></div>
+
+          <div id="level-preview" class="level-preview">
+            <div class="preview-info">
+              <strong id="preview-title" class="preview-title">Level 1: Grundreihe Start</strong>
+              <span id="preview-desc" class="preview-desc">
+                Buchstaben: A S D F J K L Ö · 20 Ziele · Ziel: mindestens 90 %
+              </span>
+            </div>
+            <div id="homerow-hint" class="key-row" aria-label="Tasten der Grundreihe">
+              <kbd class="keycap">A</kbd>
+              <kbd class="keycap">S</kbd>
+              <kbd class="keycap">D</kbd>
+              <kbd class="keycap">F</kbd>
+              <span class="key-gap" aria-hidden="true"></span>
+              <kbd class="keycap">J</kbd>
+              <kbd class="keycap">K</kbd>
+              <kbd class="keycap">L</kbd>
+              <kbd class="keycap">Ö</kbd>
+            </div>
+          </div>
+
+          <div class="menu-footer">
+            <button id="btn-start" type="button" class="btn btn-primary">
+              Level 1 starten
+            </button>
+            <button id="btn-leaderboard" type="button" class="btn btn-secondary">
+              Rangliste &amp; Highscores
+            </button>
+            <button id="btn-menu-sound" type="button" class="btn btn-secondary">
+              Ton: An
+            </button>
+          </div>
+        </section>
+      </main>
+
+      <!-- Pause-Fenster -->
+      <div
+        id="screen-pause"
+        class="overlay-screen hidden"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="pause-title"
+      >
+        <section class="panel compact-panel">
+          <h2 id="pause-title" class="panel-title">Kurze Pause</h2>
+          <p class="intro-text">
+            Atme kurz durch! Klicke auf Weiterspielen, wenn du wieder startklar bist.
+          </p>
+          <div class="action-row">
+            <button id="btn-resume" type="button" class="btn btn-primary">
+              Weiterspielen
+            </button>
+            <button id="btn-quit" type="button" class="btn btn-secondary">
+              Zurück zum Menü
+            </button>
+          </div>
+        </section>
+      </div>
+
+      <!-- Rundenende / Auswertung (automatisch gespeichert) -->
+      <div
+        id="screen-end"
+        class="overlay-screen hidden"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="end-title"
+      >
+        <section class="panel end-panel">
+          <p id="end-kicker" class="kicker">Runde beendet</p>
+          <h2 id="end-title" class="panel-title">Super getippt!</h2>
+          <p id="end-subtitle" class="intro-text">
+            Du hast die Angreifer tapfer abgewehrt.
+          </p>
+
+          <div class="stats-grid">
+            <div class="stat-box">
+              <span class="stat-label">Punkte</span>
+              <strong id="stat-score" class="stat-value tabular">0</strong>
+            </div>
+            <div class="stat-box">
+              <span class="stat-label">Trefferquote</span>
+              <strong id="stat-accuracy" class="stat-value tabular">100 %</strong>
+            </div>
+            <div class="stat-box">
+              <span class="stat-label">Tipp-Tempo</span>
+              <strong id="stat-speed" class="stat-value tabular">0 Z/Min</strong>
+            </div>
+            <div class="stat-box">
+              <span class="stat-label">Beste Serie</span>
+              <strong id="stat-combo" class="stat-value tabular">0×</strong>
+            </div>
+          </div>
+
+          <p id="end-unlock-note" class="unlock-note hidden"></p>
+
+          <div id="auto-saved-box" class="auto-saved-box">
+            <strong id="auto-saved-title" class="auto-saved-title">
+              Automatisch gespeichert
+            </strong>
+            <span id="auto-saved-detail" class="auto-saved-detail tabular"></span>
+          </div>
+
+          <div class="action-row">
+            <button id="btn-next-level" type="button" class="btn btn-primary hidden">
+              Weiter zu Level 2
+            </button>
+            <button id="btn-retry" type="button" class="btn btn-primary">
+              Nochmal spielen
+            </button>
+            <button id="btn-end-leaderboard" type="button" class="btn btn-secondary">
+              Rangliste
+            </button>
+            <button id="btn-back-menu" type="button" class="btn btn-secondary">
+              Level-Auswahl
+            </button>
+          </div>
+        </section>
+      </div>
+
+      <!-- Highscore-Übersicht / Gesamtrangliste -->
+      <div
+        id="screen-leaderboard"
+        class="overlay-screen hidden"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="lb-title"
+      >
+        <section class="panel lb-panel">
+          <div class="lb-header">
+            <div>
+              <p class="kicker">Highscores &amp; Übersicht</p>
+              <h2 id="lb-title" class="panel-title">Gesamtrangliste</h2>
+            </div>
+            <button id="btn-lb-close" type="button" class="btn btn-ghost">
+              Schließen
+            </button>
+          </div>
+
+          <div id="lb-personal-box" class="lb-personal-box">
+            <div class="lb-personal-item">
+              <span class="lb-personal-label">Dein Gesamthighscore</span>
+              <strong id="lb-own-total" class="lb-personal-value tabular">
+                Noch kein Spieler gewählt
+              </strong>
+            </div>
+            <div class="lb-personal-item">
+              <span class="lb-personal-label">Aktueller Platz</span>
+              <strong id="lb-own-rank" class="lb-personal-value tabular">–</strong>
+            </div>
+          </div>
+
+          <div class="lb-controls">
+            <div class="segmented" role="group" aria-label="Sortierung wählen">
+              <button
+                id="sort-by-name"
+                type="button"
+                class="seg-btn is-active"
+                data-sort="name"
+              >
+                Sortiert nach Namen (A–Z)
+              </button>
+              <button
+                id="sort-by-score"
+                type="button"
+                class="seg-btn"
+                data-sort="score"
+              >
+                Sortiert nach Gesamthighscore
+              </button>
+            </div>
+          </div>
+
+          <div id="lb-list" class="lb-list" aria-live="polite"></div>
+
+          <div class="lb-footer">
+            <button id="btn-lb-back" type="button" class="btn btn-primary">
+              Zurück zum Spiel
+            </button>
+          </div>
+        </section>
+      </div>
+    </div>
+
+    <script type="module" src="/game.js"></script>
+  </body>
+</html>

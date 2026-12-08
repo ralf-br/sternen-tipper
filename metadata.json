@@ -1,0 +1,8 @@
+{
+  "name": "Sternen-Tipper",
+  "description": "Ein schnelles Weltraum-Tippspiel für Kinder und Erwachsene mit 10 Levels für die deutsche QWERTZ-Tastatur.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}
