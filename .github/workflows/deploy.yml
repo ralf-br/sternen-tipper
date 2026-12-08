@@ -22,14 +22,20 @@ jobs:
           npm install
           npm run build
 
-      - name: Clean deploy dist/ via SFTP
-        uses: wlixcc/SFTP-Deploy-Action@v1.2.6
-        with:
-          server: ${{ secrets.SFTP_HOST }}
-          username: ${{ secrets.SFTP_USER }}
-          password: ${{ secrets.SFTP_PASS }}
-          port: 22
-          sftp_only: true
-          local_path: "./dist/*"
-          remote_path: "./sternen-tipper/"
-          delete_remote_files: true
+      - name: Install lftp
+        run: sudo apt-get update && sudo apt-get install -y lftp
+
+      - name: Clean deploy dist/ via pure SFTP
+        env:
+          SFTP_HOST: ${{ secrets.SFTP_HOST }}
+          SFTP_USER: ${{ secrets.SFTP_USER }}
+          SFTP_PASS: ${{ secrets.SFTP_PASS }}
+        run: |
+          export LFTP_PASSWORD="$SFTP_PASS"
+          lftp -c "
+            set cmd:fail-exit yes
+            set sftp:auto-confirm yes
+            open --env-password -p 22 sftp://$SFTP_USER@$SFTP_HOST
+            mirror --reverse --delete --exclude '^\.htaccess$' ./dist ./sternen-tipper
+            bye
+          "
