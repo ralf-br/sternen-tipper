@@ -1871,38 +1871,23 @@ if (mobileTextInput) {
       typeof event.inputType === 'string' &&
       event.inputType.startsWith('delete');
 
-    if (!event.isComposing) {
-      let textToProcess = '';
-      if (
-        current.length > lastMobileInputValue.length &&
-        current.startsWith(lastMobileInputValue)
-      ) {
-        textToProcess = current.slice(lastMobileInputValue.length);
-      } else if (!isDelete) {
-        textToProcess =
-          current || (typeof event.data === 'string' ? event.data : '');
-      }
-
-      for (const ch of textToProcess) {
-        if (ch === '\n' || ch === '\r' || ch === ' ') continue;
-        handleTypingKey(ch);
-      }
-
-      mobileTextInput.value = '';
-      lastMobileInputValue = '';
-      return;
-    }
-
-    if (current.length > lastMobileInputValue.length) {
-      const added = current.startsWith(lastMobileInputValue)
-        ? current.slice(lastMobileInputValue.length)
-        : current.slice(-1);
-      for (const ch of added) {
+    if (!isDelete && current.length > 0) {
+      for (const ch of current) {
         if (ch === '\n' || ch === '\r' || ch === ' ') continue;
         handleTypingKey(ch);
       }
     }
-    lastMobileInputValue = current;
+
+    // Eingabefeld nach jedem Zeichen sofort leeren, damit Gboard keine Wörter zusammensetzt oder vorschlägt
+    mobileTextInput.value = '';
+    lastMobileInputValue = '';
+    if (typeof mobileTextInput.setSelectionRange === 'function') {
+      try {
+        mobileTextInput.setSelectionRange(0, 0);
+      } catch {
+        // Ignorieren
+      }
+    }
   });
 
   mobileTextInput.addEventListener('compositionend', () => {
