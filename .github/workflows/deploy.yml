@@ -22,7 +22,7 @@ jobs:
           npm install
           npm run build
 
-      - name: Upload dist/ via SFTP
+      - name: Clean deploy dist/ via SFTP
         uses: wlixcc/SFTP-Deploy-Action@v1.2.6
         with:
           server: ${{ secrets.SFTP_HOST }}
@@ -32,3 +32,4 @@ jobs:
           sftp_only: true
           local_path: "./dist/*"
           remote_path: "./sternen-tipper/"
+          delete_remote_files: true
