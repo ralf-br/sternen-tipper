@@ -86,7 +86,7 @@ const LEVELS = [
   {
     num: 6,
     name: 'Kurze Wörter',
-    shortDesc: '3–4 Buchstaben',
+    shortDesc: '3–5 Buchstaben',
     hintText: 'Erste kurze Wörter mit Ä, Ö, Ü, ß, Z, Y · 20 Wörter · Ziel: 90 %',
     showHomeRow: false,
     totalTargets: 20,
@@ -96,14 +96,21 @@ const LEVELS = [
     speedVariance: 8,
     isBoss: false,
     pool: [
-      'Mond', 'Bär', 'Löwe', 'Spaß', 'Süß', 'Zug', 'Yeti', 'Eule',
-      'Weiß', 'Heiß', 'Grün', 'Tüte', 'Boot', 'Yoga', 'Hut', 'Zahn',
-      'Fuchs', 'Stern', 'Büro', 'Kino',
+      'Mond', 'Bär', 'Löwe', 'Spaß', 'Süß', 'Zug', 'Yeti', 'Eule', 'Weiß', 'Heiß',
+      'Grün', 'Tüte', 'Boot', 'Yoga', 'Hut', 'Zahn', 'Fuchs', 'Stern', 'Büro', 'Kino',
+      'Ball', 'Baum', 'Haus', 'Maus', 'Wolf', 'Hund', 'Katze', 'Fisch', 'Hase', 'Igel',
+      'Reh', 'Kuh', 'Gans', 'Ente', 'Affe', 'Esel', 'Hahn', 'Wurm', 'Biene', 'Vogel',
+      'Stein', 'Wald', 'Meer', 'Berg', 'Fluss', 'Bach', 'See', 'Eis', 'Wind', 'Luft',
+      'Gold', 'Ring', 'Krone', 'Buch', 'Bild', 'Lied', 'Tanz', 'Spiel', 'Karte', 'Tür',
+      'Tor', 'Weg', 'Zaun', 'Dach', 'Bett', 'Tisch', 'Stuhl', 'Lampe', 'Topf', 'Korb',
+      'Seil', 'Rad', 'Auto', 'Bus', 'Bahn', 'Floß', 'Taxi', 'Turm', 'Burg', 'Zelt',
+      'Feuer', 'Rauch', 'Glut', 'Frost', 'Nebel', 'Käse', 'Brot', 'Obst', 'Birne', 'Nuss',
+      'Honig', 'Milch', 'Saft', 'Fuß', 'Gruß', 'Böe', 'Flöte', 'Kröte', 'Möhre', 'Quiz',
     ],
   },
   {
     num: 7,
-    name: 'Tier-Wörter',
+    name: 'Tiere & Natur',
     shortDesc: '4–6 Buchstaben',
     hintText: 'Flotte Tier- und Naturwörter · 20 Wörter · Ziel: mindestens 90 %',
     showHomeRow: false,
@@ -114,9 +121,16 @@ const LEVELS = [
     speedVariance: 9,
     isBoss: false,
     pool: [
-      'Zebra', 'Käfer', 'Mütze', 'Vögel', 'Äpfel', 'Glück', 'König',
-      'Blitz', 'Yacht', 'Tiger', 'Adler', 'Mäuse', 'Bäume', 'Straße',
-      'Zähne', 'Küche', 'Wolke', 'Drache', 'Pirat', 'Insel',
+      'Zebra', 'Käfer', 'Vögel', 'Äpfel', 'Blitz', 'Tiger', 'Adler', 'Mäuse', 'Bäume', 'Wölfe',
+      'Wolke', 'Insel', 'Sonne', 'Regen', 'Sturm', 'Donner', 'Hagel', 'Schnee', 'Welle', 'Küste',
+      'Strand', 'Felsen', 'Gipfel', 'Vulkan', 'Steppe', 'Wüste', 'Oase', 'Urwald', 'Wiese', 'Heide',
+      'Sumpf', 'Teich', 'Quelle', 'Wasser', 'Höhle', 'Forst', 'Pilz', 'Gras', 'Schilf', 'Klee',
+      'Blume', 'Rose', 'Tulpe', 'Lilie', 'Nelke', 'Distel', 'Kaktus', 'Palme', 'Eiche', 'Birke',
+      'Buche', 'Tanne', 'Kiefer', 'Fichte', 'Linde', 'Weide', 'Ahorn', 'Zweig', 'Wurzel', 'Rinde',
+      'Blatt', 'Knospe', 'Blüte', 'Beere', 'Mandel', 'Kürbis', 'Füchse', 'Büffel', 'Strauß', 'Qualle',
+      'Mücke', 'Frosch', 'Zapfen', 'Zeder', 'Quarz', 'Dachs', 'Hirsch', 'Luchs', 'Biber', 'Otter',
+      'Panda', 'Koala', 'Kamel', 'Pferd', 'Schaf', 'Ziege', 'Küken', 'Schwan', 'Storch', 'Spatz',
+      'Meise', 'Amsel', 'Specht', 'Taube', 'Falke', 'Geier', 'Möwe', 'Krähe', 'Robbe', 'Delfin',
     ],
   },
   {
@@ -132,10 +146,16 @@ const LEVELS = [
     speedVariance: 10,
     isBoss: false,
     pool: [
-      'Rakete', 'Planet', 'Komet', 'Weltall', 'Zauber', 'Zirkus',
-      'Zucker', 'Flügel', 'Rätsel', 'Frösche', 'Fußball', 'Pyjama',
-      'Drache', 'Schätze', 'Träume', 'Bücher', 'Größe', 'Sonne',
-      'Meteor', 'Laser',
+      'Rakete', 'Planet', 'Komet', 'Weltall', 'Zauber', 'Savanne', 'Flügel', 'Rätsel', 'Nordpol', 'Drache',
+      'Schätze', 'Träume', 'Bücher', 'Größe', 'Sonne', 'Meteor', 'Laser', 'Galaxie', 'Kosmos', 'Saturn',
+      'Jupiter', 'Venus', 'Merkur', 'Uranus', 'Neptun', 'Pluto', 'Mission', 'Cockpit', 'Kapsel', 'Rover',
+      'Radar', 'Signal', 'Kompass', 'Fernrohr', 'Teleskop', 'Schatz', 'Geysir', 'Canyon', 'Südpol', 'Pirat',
+      'Piraten', 'Kapitän', 'Matrose', 'Anker', 'Kajüte', 'Segel', 'Flagge', 'Klippe', 'Brandung', 'Strömung',
+      'Gezeiten', 'Wirbel', 'Tornado', 'Zyklon', 'Abgrund', 'Brücke', 'Seilbahn', 'Safari', 'Karawane', 'Pyramide',
+      'Tempel', 'Ruine', 'Festung', 'Ritter', 'Legende', 'Mythos', 'Einhorn', 'Phönix', 'Kraken', 'Juwelen',
+      'Rubin', 'Smaragd', 'Saphir', 'Diamant', 'Kristall', 'Amulett', 'Talisman', 'Fackel', 'Laterne', 'Lager',
+      'Klettern', 'Tauchen', 'Segeln', 'Surfen', 'Fliegen', 'Gleiter', 'Ballon', 'Aufbruch', 'Rettung', 'Mutprobe',
+      'Triumph', 'Gefahr', 'Geheim', 'Wunder', 'Pegasus', 'Nebula', 'Orbit', 'Sonde', 'Krater', 'Pulsar',
     ],
   },
   {
@@ -151,10 +171,16 @@ const LEVELS = [
     speedVariance: 10,
     isBoss: false,
     pool: [
-      'Galaxie', 'Raumschiff', 'Schlüssel', 'Zylinder', 'Sternchen',
-      'Abenteuer', 'Weltraum', 'Laserstrahl', 'Schutzschild', 'System',
-      'Zyklus', 'Übungsflug', 'Kometenflug', 'Zauberstab', 'Schatzkarte',
-      'Mondschein', 'Feuerwerk', 'Silvester', 'Forschung', 'Astronaut',
+      'Raumschiff', 'Schlüssel', 'Zylinder', 'Sternchen', 'Abenteuer', 'Weltraum', 'Laserstrahl', 'Schutzschild', 'Übungsflug', 'Kometenflug',
+      'Zauberstab', 'Schatzkarte', 'Mondschein', 'Feuerwerk', 'Silvester', 'Forschung', 'Astronaut', 'Sternkarte', 'Weltraumflug', 'Sonnensystem',
+      'Milchstraße', 'Sternschnuppe', 'Planetenbahn', 'Raumstation', 'Raumanzug', 'Steuerpult', 'Bordcomputer', 'Triebwerk', 'Lichtjahr', 'Gravitation',
+      'Atmosphäre', 'Stratosphäre', 'Erdbeben', 'Wasserfall', 'Regenbogen', 'Gewitterwolke', 'Wetterbericht', 'Nordlichter', 'Polarstern', 'Himmelszelt',
+      'Dunkelheit', 'Morgengrauen', 'Sonnenlicht', 'Abendröte', 'Abendstern', 'Schwerkraft', 'Umlaufbahn', 'Mondkrater', 'Landefähre', 'Raketenstart',
+      'Countdown', 'Expedition', 'Entdeckung', 'Schatzsuche', 'Geheimschrift', 'Taschenlampe', 'Kometenbahn', 'Kompassnadel', 'Bergsteiger', 'Gletscher',
+      'Vulkaninsel', 'Unterwasser', 'Korallenriff', 'Tiefseegraben', 'Leuchtturm', 'Segelschiff', 'Wellenbrecher', 'Windmühle', 'Zahnradbahn', 'Eisenbahn',
+      'Lokomotive', 'Hubschrauber', 'Luftschiff', 'Fallschirm', 'Rennstrecke', 'Blitztempo', 'Düsenjet', 'Wegweiser', 'Fußballspiel', 'Schmetterling',
+      'Eichhörnchen', 'Marienkäfer', 'Glühwürmchen', 'Schildkröte', 'Sternbild', 'Sonnenuhr', 'Drachenflieger', 'Märchenbuch', 'Zauberspruch', 'Ritterburg',
+      'Kristallkugel', 'Wünschelrute', 'Glücksklee', 'Überraschung', 'Geburtstag', 'Freundschaft', 'Mannschaft', 'Meisterschaft', 'Wissenschaft', 'Zeitreise',
     ],
   },
   {
@@ -170,16 +196,16 @@ const LEVELS = [
     speedVariance: 10,
     isBoss: true,
     pool: [
-      'Sternenstaub',
-      'Schutzschild',
-      'Raumschiff',
-      'Galaxiekern',
-      'Zaubertrank',
-      'Schlüssel',
-      'Fußballplatz',
-      'Zylinderhut',
-      'Drachenfeuer',
-      'Mondrakete',
+      'Sternenstaub', 'Schutzschild', 'Raumschiff', 'Galaxiekern', 'Zaubertrank', 'Schlüssel', 'Fußballplatz', 'Zylinderhut', 'Drachenfeuer', 'Mondrakete',
+      'Laserkanone', 'Hyperantrieb', 'Plasmablitz', 'Kometenhagel', 'Supernova', 'Quantensprung', 'Photonenblitz', 'Kosmokrator', 'Sternenlicht', 'Nebelwand',
+      'Donnerkeil', 'Schockwelle', 'Kraftfeld', 'Energiekern', 'Raumkreuzer', 'Sternentor', 'Asteroiden', 'Meteorsturm', 'Sonnensturm', 'Magnetfeld',
+      'Schallmauer', 'Überschall', 'Lichtblitz', 'Turbozündung', 'Steuerdüse', 'Abwehrturm', 'Weltraumbasis', 'Kommandopult', 'Zielerfassung', 'Tarnkappe',
+      'Titanpanzer', 'Kristallkern', 'Feuerkugel', 'Eismeteor', 'Sturmfront', 'Wirbelsturm', 'Blitzschlag', 'Glutwelle', 'Funkenflug', 'Sternenbanner',
+      'Mondlandung', 'Sonnenfackel', 'Saturnring', 'Orbitalsprung', 'Zeitschleife', 'Raumkapsel', 'Dockstation', 'Fluchtmodul', 'Rettungsboot', 'Hitzeschild',
+      'Nachbrenner', 'Fliehkraft', 'Polarlicht', 'Kometenstaub', 'Schatzkammer', 'Drachenklaue', 'Zauberformel', 'Runenstein', 'Donnerschlag', 'Feuersbrunst',
+      'Schattenwolf', 'Eisdrache', 'Vulkanasche', 'Meeressturm', 'Gipfelkreuz', 'Felsschlucht', 'Urwaldpfad', 'Wüstensand', 'Königskrone', 'Ritterrüstung',
+      'Schatztruhe', 'Piratenflagge', 'Kompassrose', 'Tiefseefisch', 'Leuchtfeuer', 'Nebelhorn', 'Signalrakete', 'Nachtwächter', 'Sternenjäger', 'Planetenring',
+      'Weltraumflug', 'Kapselstart', 'Zündsequenz', 'Meisterstück', 'Siegeszug', 'Siegerkranz', 'Heldenmut', 'Finalkampf', 'Sternenreise', 'Krönungsfest',
     ],
     dronePool: ['Ä', 'Ö', 'Ü', 'ß', 'Z', 'Y', 'X', 'Q'],
   },
@@ -621,6 +647,7 @@ const game = {
   spawnTimerMs: 0,
   activePlayMs: 0,
   lastWordIndex: -1,
+  wordQueue: [],
 
   boss: null,
 
@@ -1119,16 +1146,49 @@ function formatLetterForMode(ch, mode) {
   return ch;
 }
 
+function shuffleArray(items) {
+  const copy = items.slice();
+  for (let i = copy.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [copy[i], copy[j]] = [copy[j], copy[i]];
+  }
+  return copy;
+}
+
+function drawNextQueuedWord(cfg, avoidActiveFirstChar = true) {
+  if (!game.wordQueue || game.wordQueue.length === 0) {
+    game.wordQueue = shuffleArray(cfg.pool);
+  }
+
+  if (avoidActiveFirstChar && game.enemies.length > 0) {
+    const mode = getActiveMode();
+    const activeFirstChars = new Set(
+      game.enemies.map((e) =>
+        mode === 'adult' ? e.text[0] : normalizeGermanChar(e.text[0])
+      )
+    );
+    for (let i = game.wordQueue.length - 1; i >= 0; i--) {
+      const candidate = game.wordQueue[i];
+      const first = candidate[0];
+      const clashes =
+        mode === 'adult'
+          ? activeFirstChars.has(first)
+          : activeFirstChars.has(normalizeGermanChar(first));
+      if (!clashes) {
+        game.wordQueue.splice(i, 1);
+        return candidate;
+      }
+    }
+  }
+
+  return game.wordQueue.pop();
+}
+
 function pickNextText(cfg) {
   const mode = getActiveMode();
   const isWordLevel = cfg.num >= 6;
   if (isWordLevel) {
-    let idx = Math.floor(Math.random() * cfg.pool.length);
-    if (idx === game.lastWordIndex) {
-      idx = (idx + 1) % cfg.pool.length;
-    }
-    game.lastWordIndex = idx;
-    return cfg.pool[idx];
+    return drawNextQueuedWord(cfg, true);
   }
 
   const activeFirstChars = new Set(
@@ -1204,7 +1264,7 @@ function spawnEnemy() {
 
 function initBoss() {
   const cfg = getLevelConfig(10);
-  const firstWord = cfg.pool[0];
+  const firstWord = drawNextQueuedWord(cfg, false);
   const metrics = getPlayfieldMetrics();
   game.boss = {
     x: game.width / 2,
@@ -1274,8 +1334,7 @@ function spawnBossDrones() {
 function spawnNextBossWord() {
   if (!game.boss) return;
   const cfg = getLevelConfig(10);
-  game.boss.wordIndex = (game.boss.wordIndex + 1) % cfg.pool.length;
-  const nextWord = cfg.pool[game.boss.wordIndex];
+  const nextWord = drawNextQueuedWord(cfg, false);
   game.boss.waitingDrones = false;
 
   game.enemies.push({
@@ -1447,6 +1506,7 @@ function startGame() {
   game.spawnedCount = 0;
   game.spawnTimerMs = cfg.spawnIntervalMs - 250;
   game.activePlayMs = 0;
+  game.wordQueue = cfg.num >= 6 ? shuffleArray(cfg.pool) : [];
 
   game.shipAngle = -Math.PI / 2;
   game.shipTargetAngle = -Math.PI / 2;
