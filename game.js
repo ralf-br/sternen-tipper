@@ -207,6 +207,9 @@ const hudShieldsEl = document.getElementById('hud-shields');
 const hudShieldsCountEl = document.getElementById('hud-shields-count');
 const hudScoreEl = document.getElementById('hud-score');
 const hudComboEl = document.getElementById('hud-combo');
+const appShellEl = document.getElementById('app');
+const mobileTextInput = document.getElementById('mobile-text-input');
+const btnTapKeyboard = document.getElementById('btn-tap-keyboard');
 
 const celebrationBanner = document.getElementById('celebration-banner');
 const celebrationKickerEl = document.getElementById('celebration-kicker');
@@ -235,6 +238,7 @@ const menuTotalScoreEl = document.getElementById('menu-total-score');
 const btnStart = document.getElementById('btn-start');
 const btnLeaderboard = document.getElementById('btn-leaderboard');
 const btnMenuSound = document.getElementById('btn-menu-sound');
+const btnKeyboard = document.getElementById('btn-keyboard');
 const btnSound = document.getElementById('btn-sound');
 const btnPause = document.getElementById('btn-pause');
 const btnResume = document.getElementById('btn-resume');
@@ -572,6 +576,15 @@ function getLevelConfig(num) {
   return LEVELS[Math.min(LEVELS.length - 1, Math.max(0, num - 1))];
 }
 
+function isTouchDevice() {
+  return (
+    window.matchMedia('(pointer: coarse)').matches ||
+    window.matchMedia('(hover: none)').matches ||
+    navigator.maxTouchPoints > 0 ||
+    window.innerWidth <= 820
+  );
+}
+
 // Spielzustand
 const game = {
   state: 'MENU', // MENU | PLAYING | PAUSED | CELEBRATING | ENDED
@@ -782,14 +795,32 @@ function initStars() {
 }
 
 function resizeCanvas() {
-  game.width = window.innerWidth;
-  game.height = window.innerHeight;
+  const vv = window.visualViewport;
+  const nextW = vv ? Math.round(vv.width) : window.innerWidth;
+  const nextH = vv ? Math.round(vv.height) : window.innerHeight;
+
+  game.width = Math.max(240, nextW);
+  game.height = Math.max(200, nextH);
   game.dpr = Math.min(window.devicePixelRatio || 1, 2);
+
+  if (appShellEl) {
+    appShellEl.style.height = `${game.height}px`;
+    appShellEl.style.top = `${vv ? Math.round(vv.offsetTop) : 0}px`;
+  }
 
   canvas.width = Math.floor(game.width * game.dpr);
   canvas.height = Math.floor(game.height * game.dpr);
   ctx.setTransform(game.dpr, 0, 0, game.dpr, 0, 0);
 
+  if (game.boss) {
+    const metrics = getPlayfieldMetrics();
+    game.boss.targetY = Math.max(115, metrics.hudHeight + 68);
+    game.boss.y = Math.min(game.boss.y, game.boss.targetY);
+    const margin = Math.min(180, game.width * 0.22);
+    game.boss.x = Math.min(game.width - margin, Math.max(margin, game.boss.x));
+  }
+
+  updateKeyboardUIState();
   buildBackdrop();
   if (game.stars.length === 0) {
     initStars();
@@ -1128,15 +1159,17 @@ function spawnEnemy() {
 
   const text = pickNextText(cfg);
   const isShip = Math.random() < 0.45;
-  const plateWidth = Math.max(58, text.length * 16 + 26);
-  const marginX = Math.max(70, plateWidth / 2 + 24);
-  const usableWidth = Math.max(120, game.width - marginX * 2);
+  const charW = game.width < 520 ? 13 : 16;
+  const plateWidth = Math.max(54, text.length * charW + 24);
+  const halfMargin = Math.max(44, plateWidth / 2 + 12);
+  const marginX = Math.min(halfMargin, Math.max(44, game.width / 2 - 20));
+  const usableWidth = Math.max(24, game.width - marginX * 2);
 
   let spawnX = marginX + Math.random() * usableWidth;
   for (let attempt = 0; attempt < 8; attempt++) {
     const candidate = marginX + Math.random() * usableWidth;
     const tooClose = game.enemies.some(
-      (other) => other.y < 190 && Math.abs(other.x - candidate) < plateWidth + 32
+      (other) => other.y < 190 && Math.abs(other.x - candidate) < plateWidth + 24
     );
     if (!tooClose) {
       spawnX = candidate;
@@ -1172,10 +1205,11 @@ function spawnEnemy() {
 function initBoss() {
   const cfg = getLevelConfig(10);
   const firstWord = cfg.pool[0];
+  const metrics = getPlayfieldMetrics();
   game.boss = {
     x: game.width / 2,
     y: -90,
-    targetY: 144,
+    targetY: Math.max(132, metrics.hudHeight + 76),
     dir: 1,
     hp: cfg.totalTargets,
     maxHp: cfg.totalTargets,
@@ -1309,11 +1343,73 @@ function triggerShake(amount) {
   game.shakeIntensity = Math.min(16, Math.max(game.shakeIntensity, amount));
 }
 
+function getPlayfieldMetrics() {
+  const hudHeight =
+    hudEl && !hudEl.classList.contains('hidden') ? hudEl.offsetHeight : 0;
+  const compactHeight = game.height < 560;
+  const shipOffsetFromBottom = compactHeight ? 38 : 54;
+  const shipY = Math.max(
+    hudHeight + 110,
+    game.height - shipOffsetFromBottom
+  );
+  const shieldLineY = shipY - 32;
+  const playHeight = Math.max(140, shieldLineY - (hudHeight + 20));
+  const speedScale =
+    isTouchDevice() || compactHeight
+      ? Math.min(1, Math.max(0.45, playHeight / 600)) * 0.85
+      : 1;
+  return {
+    hudHeight,
+    shipY,
+    shieldLineY,
+    speedScale,
+  };
+}
+
 function getShipPosition() {
+  const metrics = getPlayfieldMetrics();
   return {
     x: game.width / 2,
-    y: game.height - 54,
+    y: metrics.shipY,
   };
+}
+
+let lastMobileInputValue = '';
+let lastMobileBlurAt = 0;
+
+function updateKeyboardUIState() {
+  const inputFocused =
+    mobileTextInput && document.activeElement === mobileTextInput;
+
+  if (btnKeyboard) {
+    btnKeyboard.classList.toggle('is-active', Boolean(inputFocused));
+    btnKeyboard.setAttribute('aria-pressed', String(Boolean(inputFocused)));
+  }
+
+  if (btnTapKeyboard) {
+    const showHint =
+      game.state === 'PLAYING' && isTouchDevice() && !inputFocused;
+    btnTapKeyboard.classList.toggle('hidden', !showHint);
+  }
+}
+
+function focusMobileInput() {
+  if (!mobileTextInput) return;
+  mobileTextInput.value = '';
+  lastMobileInputValue = '';
+  mobileTextInput.focus({ preventScroll: true });
+  window.scrollTo(0, 0);
+  updateKeyboardUIState();
+}
+
+function blurMobileInput() {
+  if (!mobileTextInput) return;
+  mobileTextInput.value = '';
+  lastMobileInputValue = '';
+  if (document.activeElement === mobileTextInput) {
+    mobileTextInput.blur();
+  }
+  updateKeyboardUIState();
 }
 
 function startGame() {
@@ -1359,10 +1455,6 @@ function startGame() {
   game.shieldFlash = 0;
   game.shakeIntensity = 0;
 
-  if (cfg.isBoss) {
-    initBoss();
-  }
-
   menuScreen.classList.add('hidden');
   pauseScreen.classList.add('hidden');
   endScreen.classList.add('hidden');
@@ -1370,26 +1462,38 @@ function startGame() {
   celebrationBanner.classList.add('hidden');
   hudEl.classList.remove('hidden');
 
-  if (document.activeElement instanceof HTMLElement) {
+  if (isTouchDevice()) {
+    focusMobileInput();
+  } else if (document.activeElement instanceof HTMLElement) {
     document.activeElement.blur();
   }
 
+  if (cfg.isBoss) {
+    initBoss();
+  }
+
+  updateKeyboardUIState();
   updateHud();
 }
 
 function pauseGame() {
   if (game.state !== 'PLAYING') return;
   game.state = 'PAUSED';
+  blurMobileInput();
   pauseScreen.classList.remove('hidden');
+  updateKeyboardUIState();
 }
 
 function resumeGame() {
   if (game.state !== 'PAUSED') return;
   game.state = 'PLAYING';
   pauseScreen.classList.add('hidden');
-  if (document.activeElement instanceof HTMLElement) {
+  if (isTouchDevice()) {
+    focusMobileInput();
+  } else if (document.activeElement instanceof HTMLElement) {
     document.activeElement.blur();
   }
+  updateKeyboardUIState();
 }
 
 function backToMenu() {
@@ -1402,11 +1506,13 @@ function backToMenu() {
   game.lockedEnemyId = null;
   game.boss = null;
 
+  blurMobileInput();
   hudEl.classList.add('hidden');
   pauseScreen.classList.add('hidden');
   endScreen.classList.add('hidden');
   leaderboardScreen.classList.add('hidden');
   celebrationBanner.classList.add('hidden');
+  updateKeyboardUIState();
   menuScreen.classList.remove('hidden');
   renderMenu();
 }
@@ -1444,8 +1550,10 @@ function finishRound(won) {
     bestCombo: game.bestCombo,
   };
 
+  blurMobileInput();
   hudEl.classList.add('hidden');
   pauseScreen.classList.add('hidden');
+  updateKeyboardUIState();
 
   if (passedLevel) {
     game.state = 'CELEBRATING';
@@ -1582,7 +1690,7 @@ function fireLaserAt(enemy) {
 }
 
 function handleTypingKey(key) {
-  if (!key) return;
+  if (!key) return false;
 
   game.totalKeys += 1;
   const target = findMatchingEnemy(key);
@@ -1600,7 +1708,7 @@ function handleTypingKey(key) {
     }
 
     updateHud();
-    return;
+    return false;
   }
 
   game.correctKeys += 1;
@@ -1649,7 +1757,7 @@ function handleTypingKey(key) {
         game.boss = null;
         updateHud();
         finishRound(true);
-        return;
+        return true;
       }
 
       if (game.boss.hp % 2 === 0) {
@@ -1698,7 +1806,7 @@ function handleTypingKey(key) {
       if (game.defeatedCount >= cfg.totalTargets) {
         updateHud();
         finishRound(true);
-        return;
+        return true;
       }
     }
   } else {
@@ -1709,6 +1817,7 @@ function handleTypingKey(key) {
   }
 
   updateHud();
+  return true;
 }
 
 // Tastatur-Listener: IMMER event.key verwenden (QWERTZ-sicher!)
@@ -1731,6 +1840,13 @@ window.addEventListener('keydown', (event) => {
     return;
   }
 
+  if (event.target === mobileTextInput) {
+    if (event.key === 'Enter') {
+      event.preventDefault();
+    }
+    return;
+  }
+
   if (game.state !== 'PLAYING') return;
 
   if (event.key === 'Dead' || event.key.length !== 1) {
@@ -1740,6 +1856,66 @@ window.addEventListener('keydown', (event) => {
   event.preventDefault();
   handleTypingKey(event.key);
 });
+
+if (mobileTextInput) {
+  mobileTextInput.addEventListener('input', (event) => {
+    if (game.state !== 'PLAYING') {
+      mobileTextInput.value = '';
+      lastMobileInputValue = '';
+      return;
+    }
+
+    audio.ensureContext();
+    const current = mobileTextInput.value;
+    const isDelete =
+      typeof event.inputType === 'string' &&
+      event.inputType.startsWith('delete');
+
+    if (!event.isComposing) {
+      let textToProcess = '';
+      if (
+        current.length > lastMobileInputValue.length &&
+        current.startsWith(lastMobileInputValue)
+      ) {
+        textToProcess = current.slice(lastMobileInputValue.length);
+      } else if (!isDelete) {
+        textToProcess =
+          current || (typeof event.data === 'string' ? event.data : '');
+      }
+
+      for (const ch of textToProcess) {
+        if (ch === '\n' || ch === '\r' || ch === ' ') continue;
+        handleTypingKey(ch);
+      }
+
+      mobileTextInput.value = '';
+      lastMobileInputValue = '';
+      return;
+    }
+
+    if (current.length > lastMobileInputValue.length) {
+      const added = current.startsWith(lastMobileInputValue)
+        ? current.slice(lastMobileInputValue.length)
+        : current.slice(-1);
+      for (const ch of added) {
+        if (ch === '\n' || ch === '\r' || ch === ' ') continue;
+        handleTypingKey(ch);
+      }
+    }
+    lastMobileInputValue = current;
+  });
+
+  mobileTextInput.addEventListener('compositionend', () => {
+    mobileTextInput.value = '';
+    lastMobileInputValue = '';
+  });
+
+  mobileTextInput.addEventListener('focus', updateKeyboardUIState);
+  mobileTextInput.addEventListener('blur', () => {
+    lastMobileBlurAt = performance.now();
+    updateKeyboardUIState();
+  });
+}
 
 // UI-Events
 modeKidBtn.addEventListener('click', () => {
@@ -1800,12 +1976,55 @@ function handleToggleSound(buttonEl) {
   audio.toggle();
   updateSoundButtons();
   buttonEl.blur();
+  if (game.state === 'PLAYING' && isTouchDevice()) {
+    focusMobileInput();
+  }
 }
 
 btnSound.addEventListener('click', () => handleToggleSound(btnSound));
 btnMenuSound.addEventListener('click', () => handleToggleSound(btnMenuSound));
 
+btnKeyboard.addEventListener('click', () => {
+  audio.ensureContext();
+  if (game.state !== 'PLAYING') return;
+  const wasFocused =
+    mobileTextInput &&
+    (document.activeElement === mobileTextInput ||
+      performance.now() - lastMobileBlurAt < 250);
+  if (wasFocused) {
+    blurMobileInput();
+    btnKeyboard.blur();
+  } else {
+    focusMobileInput();
+  }
+});
+
+if (btnTapKeyboard) {
+  btnTapKeyboard.addEventListener('click', () => {
+    audio.ensureContext();
+    if (game.state === 'PLAYING') {
+      focusMobileInput();
+    }
+  });
+}
+
+canvas.addEventListener('click', () => {
+  if (game.state !== 'PLAYING') return;
+  audio.ensureContext();
+  if (isTouchDevice()) {
+    focusMobileInput();
+  }
+});
+
 window.addEventListener('resize', resizeCanvas);
+window.addEventListener('orientationchange', resizeCanvas);
+if (window.visualViewport) {
+  window.visualViewport.addEventListener('resize', resizeCanvas);
+  window.visualViewport.addEventListener('scroll', () => {
+    window.scrollTo(0, 0);
+    resizeCanvas();
+  });
+}
 
 // Update-Schleife
 function updateEffects(dt) {
@@ -1907,7 +2126,8 @@ function update(dt) {
   const angleDiff = game.shipTargetAngle - game.shipAngle;
   game.shipAngle += angleDiff * Math.min(1, dt * 10);
 
-  const shieldLineY = game.height - 86;
+  const metrics = getPlayfieldMetrics();
+  const shieldLineY = metrics.shieldLineY;
   const surviving = [];
 
   for (const enemy of game.enemies) {
@@ -1915,7 +2135,7 @@ function update(dt) {
       enemy.x = game.boss.x;
       enemy.y = game.boss.y;
     } else {
-      enemy.y += enemy.speed * dt;
+      enemy.y += enemy.speed * metrics.speedScale * dt;
     }
     enemy.rotation += enemy.rotSpeed * dt;
     enemy.hitFlash = Math.max(0, enemy.hitFlash - dt);
@@ -2069,6 +2289,8 @@ function drawAlienShip(enemy, elapsedSec) {
 function drawBossShip(boss, elapsedSec) {
   ctx.save();
   ctx.translate(boss.x, boss.y);
+  const bossScale = game.width < 460 ? 0.82 : 1;
+  ctx.scale(bossScale, bossScale);
 
   ctx.beginPath();
   ctx.moveTo(0, 36);
@@ -2130,17 +2352,32 @@ function drawBossShip(boss, elapsedSec) {
 
 function drawEnemyLabel(enemy, isLocked) {
   const text = enemy.text;
-  const fontSize = enemy.kind === 'boss' ? 23 : text.length > 1 ? 20 : 24;
+  const isNarrow = game.width < 520;
+  const fontSize =
+    enemy.kind === 'boss'
+      ? isNarrow
+        ? 19
+        : 23
+      : text.length > 1
+        ? isNarrow && text.length >= 8
+          ? 16
+          : isNarrow
+            ? 18
+            : 20
+        : isNarrow
+          ? 22
+          : 24;
   ctx.font = `800 ${fontSize}px "Ubuntu Mono", "DejaVu Sans Mono", ui-monospace, monospace`;
 
   const textWidth = ctx.measureText(text).width;
-  const boxWidth = Math.max(46, textWidth + 26);
-  const boxHeight = enemy.kind === 'boss' ? 42 : 36;
+  const boxWidth = Math.max(44, textWidth + (isNarrow ? 20 : 26));
+  const boxHeight = enemy.kind === 'boss' ? 40 : 36;
   const shakeOffset =
     enemy.errorShake > 0 ? Math.sin(enemy.errorShake * 65) * 5 : 0;
 
-  const boxX = enemy.x - boxWidth / 2 + shakeOffset;
-  const boxY = enemy.y + (enemy.kind === 'boss' ? 44 : 26);
+  const rawBoxX = enemy.x - boxWidth / 2 + shakeOffset;
+  const boxX = Math.max(8, Math.min(game.width - boxWidth - 8, rawBoxX));
+  const boxY = enemy.y + (enemy.kind === 'boss' ? 42 : 26);
 
   if (isLocked) {
     ctx.strokeStyle = '#34d399';
@@ -2163,7 +2400,7 @@ function drawEnemyLabel(enemy, isLocked) {
   ctx.fill();
   ctx.stroke();
 
-  let cursorX = enemy.x - textWidth / 2 + shakeOffset;
+  let cursorX = boxX + (boxWidth - textWidth) / 2;
   const textY = boxY + boxHeight / 2 + 1;
   ctx.textBaseline = 'middle';
   ctx.textAlign = 'left';
@@ -2191,8 +2428,9 @@ function drawEnemyLabel(enemy, isLocked) {
 }
 
 function drawPlayerShip(elapsedSec) {
-  const ship = getShipPosition();
-  const shieldLineY = game.height - 86;
+  const metrics = getPlayfieldMetrics();
+  const ship = { x: game.width / 2, y: metrics.shipY };
+  const shieldLineY = metrics.shieldLineY;
 
   ctx.save();
   ctx.strokeStyle =

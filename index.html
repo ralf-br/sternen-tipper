@@ -2,7 +2,10 @@
 <html lang="de">
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1.0, viewport-fit=cover"
+    />
     <title>Sternen-Tipper – Weltraum-Tippspiel</title>
     <meta
       name="description"
@@ -46,6 +49,15 @@
 
         <div class="hud-actions">
           <button
+            id="btn-keyboard"
+            type="button"
+            class="btn btn-ghost"
+            aria-pressed="false"
+            title="Bildschirmtastatur ein- oder ausblenden"
+          >
+            Tastatur
+          </button>
+          <button
             id="btn-sound"
             type="button"
             class="btn btn-ghost"
@@ -59,6 +71,29 @@
           </button>
         </div>
       </header>
+
+      <!-- Verstecktes Eingabefeld für die Standard-Handytastatur -->
+      <input
+        id="mobile-text-input"
+        class="mobile-text-input"
+        type="text"
+        inputmode="text"
+        autocomplete="off"
+        autocorrect="off"
+        autocapitalize="none"
+        spellcheck="false"
+        enterkeyhint="done"
+        aria-label="Eingabefeld für Handytastatur"
+      />
+
+      <!-- Hinweis zum Öffnen der Handytastatur, falls ausgeblendet -->
+      <button
+        id="btn-tap-keyboard"
+        type="button"
+        class="tap-keyboard-hint hidden"
+      >
+        Tippen für Tastatur
+      </button>
 
       <!-- Glückwunsch-Banner-Animation bei Level-Aufstieg -->
       <div id="celebration-banner" class="celebration-banner hidden" aria-live="polite">
