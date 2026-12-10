@@ -1,4 +1,4 @@
-// Sternen-Tipper – Weltraum-Tippspiel für die deutsche QWERTZ-Tastatur (Level 1-10 + Spieler-Profile)
+// Sternen-Tipper – Weltraum-Tippspiel für die deutsche QWERTZ-Tastatur (Level 1-12 + Spieler-Profile)
 
 const STORAGE_KEY = 'sternen_tipper_save_v4';
 const LEGACY_KEYS = [
@@ -18,8 +18,8 @@ const LEVELS = [
     totalTargets: 20,
     spawnIntervalMs: 1700,
     maxOnScreen: 3,
-    baseSpeed: 50,
-    speedVariance: 12,
+    baseSpeed: 46,
+    speedVariance: 11,
     isBoss: false,
     pool: ['A', 'S', 'D', 'F', 'J', 'K', 'L', 'Ö'],
   },
@@ -32,8 +32,8 @@ const LEVELS = [
     totalTargets: 20,
     spawnIntervalMs: 1500,
     maxOnScreen: 3,
-    baseSpeed: 62,
-    speedVariance: 14,
+    baseSpeed: 56,
+    speedVariance: 13,
     isBoss: false,
     pool: ['A', 'S', 'D', 'F', 'G', 'H', 'J', 'K', 'L', 'Ö'],
   },
@@ -46,8 +46,8 @@ const LEVELS = [
     totalTargets: 20,
     spawnIntervalMs: 1460,
     maxOnScreen: 3,
-    baseSpeed: 65,
-    speedVariance: 16,
+    baseSpeed: 59,
+    speedVariance: 14,
     isBoss: false,
     pool: ['Q', 'W', 'E', 'R', 'T', 'Z', 'U', 'I', 'O', 'P', 'Ü', 'Z', 'Ü'],
   },
@@ -60,8 +60,8 @@ const LEVELS = [
     totalTargets: 20,
     spawnIntervalMs: 1420,
     maxOnScreen: 4,
-    baseSpeed: 68,
-    speedVariance: 16,
+    baseSpeed: 62,
+    speedVariance: 14,
     isBoss: false,
     pool: ['Y', 'X', 'C', 'V', 'B', 'N', 'M', 'Ä', 'Ö', 'Y', 'Ä'],
   },
@@ -74,8 +74,8 @@ const LEVELS = [
     totalTargets: 20,
     spawnIntervalMs: 1340,
     maxOnScreen: 4,
-    baseSpeed: 74,
-    speedVariance: 18,
+    baseSpeed: 67,
+    speedVariance: 16,
     isBoss: false,
     pool: [
       'A', 'B', 'C', 'D', 'E', 'F', 'G', 'H', 'I', 'J', 'K', 'L', 'M',
@@ -85,31 +85,81 @@ const LEVELS = [
   },
   {
     num: 6,
-    name: 'Kurze Wörter',
-    shortDesc: '3–5 Buchstaben',
-    hintText: 'Erste kurze Wörter mit Ä, Ö, Ü, ß, Z, Y · 20 Wörter · Ziel: 90 %',
+    name: 'Erste Silben',
+    shortDesc: '2 Buchstaben',
+    hintText: 'Kurze Silben und 2-Buchstaben-Wörter (z. B. be, an, zu) · 20 Ziele · Ziel: 90 %',
     showHomeRow: false,
     totalTargets: 20,
-    spawnIntervalMs: 2250,
+    spawnIntervalMs: 1850,
     maxOnScreen: 3,
     baseSpeed: 42,
-    speedVariance: 8,
+    speedVariance: 9,
     isBoss: false,
     pool: [
-      'Mond', 'Bär', 'Löwe', 'Spaß', 'Süß', 'Zug', 'Yeti', 'Eule', 'Weiß', 'Heiß',
-      'Grün', 'Tüte', 'Boot', 'Yoga', 'Hut', 'Zahn', 'Fuchs', 'Stern', 'Büro', 'Kino',
-      'Ball', 'Baum', 'Haus', 'Maus', 'Wolf', 'Hund', 'Katze', 'Fisch', 'Hase', 'Igel',
-      'Reh', 'Kuh', 'Gans', 'Ente', 'Affe', 'Esel', 'Hahn', 'Wurm', 'Biene', 'Vogel',
-      'Stein', 'Wald', 'Meer', 'Berg', 'Fluss', 'Bach', 'See', 'Eis', 'Wind', 'Luft',
-      'Gold', 'Ring', 'Krone', 'Buch', 'Bild', 'Lied', 'Tanz', 'Spiel', 'Karte', 'Tür',
-      'Tor', 'Weg', 'Zaun', 'Dach', 'Bett', 'Tisch', 'Stuhl', 'Lampe', 'Topf', 'Korb',
-      'Seil', 'Rad', 'Auto', 'Bus', 'Bahn', 'Floß', 'Taxi', 'Turm', 'Burg', 'Zelt',
-      'Feuer', 'Rauch', 'Glut', 'Frost', 'Nebel', 'Käse', 'Brot', 'Obst', 'Birne', 'Nuss',
-      'Honig', 'Milch', 'Saft', 'Fuß', 'Gruß', 'Böe', 'Flöte', 'Kröte', 'Möhre', 'Quiz',
+      'be', 'an', 'in', 'zu', 'er', 'es', 'da', 'so', 'ab', 'am',
+      'im', 'um', 'ob', 'wo', 'ja', 'du', 'je', 'eh', 'na', 'nu',
+      'oh', 'Ei', 'Öl', 'Au', 'Po', 'un', 'ur', 'de', 'te', 'ge',
+      'en', 'el', 'em', 're', 'se', 'le', 'ne', 'me', 'ke', 'fe',
+      'he', 'pe', 'we', 'ze', 'st', 'ch', 'ck', 'pf', 'tz', 'sp',
+      'qu', 'ar', 'or', 'al', 'il', 'ol', 'ul', 'ma', 'pa', 'ba',
+      'ha', 'ka', 'la', 'ra', 'sa', 'ta', 'va', 'wa', 'bi', 'hi',
+      'ki', 'li', 'mi', 'ni', 'pi', 'ri', 'si', 'ti', 'ho', 'ko',
+      'lo', 'mo', 'no', 'ro', 'to', 'bu', 'hu', 'ku', 'lu', 'mu',
+      'ru', 'su', 'tu', 'bä', 'hä', 'kä', 'bö', 'hö', 'fü', 'aß',
     ],
   },
   {
     num: 7,
+    name: 'Mini-Wörter',
+    shortDesc: '3 Buchstaben',
+    hintText: 'Kurze 3-Buchstaben-Wörter & Silben (z. B. ger, Bär) · 20 Ziele · Ziel: 90 %',
+    showHomeRow: false,
+    totalTargets: 20,
+    spawnIntervalMs: 2050,
+    maxOnScreen: 3,
+    baseSpeed: 40,
+    speedVariance: 8,
+    isBoss: false,
+    pool: [
+      'ger', 'ver', 'ent', 'ung', 'sch', 'bar', 'los', 'sam', 'ein', 'aus',
+      'auf', 'bei', 'mit', 'von', 'vor', 'für', 'der', 'die', 'das', 'und',
+      'ich', 'wir', 'ihr', 'sie', 'man', 'wer', 'was', 'wie', 'nun', 'nur',
+      'mal', 'gar', 'gut', 'alt', 'neu', 'rot', 'fit', 'roh', 'eng', 'nah',
+      'oft', 'nie', 'hin', 'her', 'weg', 'Bär', 'Eis', 'See', 'Kuh', 'Reh',
+      'Bus', 'Rad', 'Tor', 'Tür', 'Heu', 'Uhr', 'Ohr', 'Arm', 'Fuß', 'Ast',
+      'Hof', 'Bau', 'Mai', 'Tal', 'Öse', 'Süß', 'Typ', 'Zoo', 'Oma', 'Opa',
+      'Fee', 'Hai', 'Wal', 'Uhu', 'Aal', 'Boa', 'Gnu', 'Yak', 'Emu', 'Tag',
+      'Mut', 'Hut', 'Zug', 'Zeh', 'Huf', 'Wut', 'Tee', 'Art', 'Ort', 'Rat',
+      'Tat', 'Not', 'Lob', 'Ton', 'Bad', 'Gas', 'Ski', 'Pol', 'Lid', 'Ehe',
+    ],
+  },
+  {
+    num: 8,
+    name: 'Kurze Wörter',
+    shortDesc: '4 Buchstaben',
+    hintText: 'Kurze Wörter mit 4 Buchstaben inkl. Ä, Ö, Ü, ß · 20 Wörter · Ziel: 90 %',
+    showHomeRow: false,
+    totalTargets: 20,
+    spawnIntervalMs: 2220,
+    maxOnScreen: 3,
+    baseSpeed: 39,
+    speedVariance: 7,
+    isBoss: false,
+    pool: [
+      'Mond', 'Löwe', 'Spaß', 'Yeti', 'Eule', 'Weiß', 'Heiß', 'Grün', 'Tüte', 'Boot',
+      'Yoga', 'Zahn', 'Büro', 'Kino', 'Ball', 'Baum', 'Haus', 'Maus', 'Wolf', 'Hund',
+      'Igel', 'Gans', 'Ente', 'Affe', 'Esel', 'Hahn', 'Wurm', 'Wald', 'Meer', 'Berg',
+      'Bach', 'Wind', 'Luft', 'Gold', 'Ring', 'Buch', 'Bild', 'Lied', 'Tanz', 'Zaun',
+      'Dach', 'Bett', 'Topf', 'Korb', 'Seil', 'Auto', 'Bahn', 'Floß', 'Taxi', 'Turm',
+      'Burg', 'Zelt', 'Glut', 'Käse', 'Brot', 'Obst', 'Nuss', 'Saft', 'Gruß', 'Quiz',
+      'Fels', 'Fink', 'Lama', 'Pony', 'Kran', 'Pult', 'Held', 'Ziel', 'Netz', 'Werk',
+      'Zeit', 'Jahr', 'Welt', 'Herz', 'Hand', 'Kopf', 'Auge', 'Nase', 'Mund', 'Bein',
+      'Knie', 'Fell', 'Horn', 'Pfau', 'Rabe', 'Elch', 'Kalb', 'Rind', 'Lamm', 'Bock',
+      'Puma', 'Eber', 'Haut', 'Mehl', 'Salz', 'Senf', 'Kohl', 'Rübe', 'Mais', 'Reis',
+    ],
+  },
+  {
+    num: 9,
     name: 'Tiere & Natur',
     shortDesc: '4–6 Buchstaben',
     hintText: 'Flotte Tier- und Naturwörter · 20 Wörter · Ziel: mindestens 90 %',
@@ -117,8 +167,8 @@ const LEVELS = [
     totalTargets: 20,
     spawnIntervalMs: 2180,
     maxOnScreen: 3,
-    baseSpeed: 45,
-    speedVariance: 9,
+    baseSpeed: 41,
+    speedVariance: 8,
     isBoss: false,
     pool: [
       'Zebra', 'Käfer', 'Vögel', 'Äpfel', 'Blitz', 'Tiger', 'Adler', 'Mäuse', 'Bäume', 'Wölfe',
@@ -134,7 +184,7 @@ const LEVELS = [
     ],
   },
   {
-    num: 8,
+    num: 10,
     name: 'Abenteuer',
     shortDesc: '5–8 Buchstaben',
     hintText: 'Spannende Wörter aus All und Erde · 20 Wörter · Ziel: 90 %',
@@ -142,8 +192,8 @@ const LEVELS = [
     totalTargets: 20,
     spawnIntervalMs: 2140,
     maxOnScreen: 3,
-    baseSpeed: 48,
-    speedVariance: 10,
+    baseSpeed: 44,
+    speedVariance: 9,
     isBoss: false,
     pool: [
       'Rakete', 'Planet', 'Komet', 'Weltall', 'Zauber', 'Savanne', 'Flügel', 'Rätsel', 'Nordpol', 'Drache',
@@ -159,7 +209,7 @@ const LEVELS = [
     ],
   },
   {
-    num: 9,
+    num: 11,
     name: 'Hyper-Wörter',
     shortDesc: 'Lange Profi-Wörter',
     hintText: 'Lange Wörter im schnellen Anflug · 20 Wörter · Ziel: 90 %',
@@ -167,8 +217,8 @@ const LEVELS = [
     totalTargets: 20,
     spawnIntervalMs: 2160,
     maxOnScreen: 3,
-    baseSpeed: 50,
-    speedVariance: 10,
+    baseSpeed: 46,
+    speedVariance: 9,
     isBoss: false,
     pool: [
       'Raumschiff', 'Schlüssel', 'Zylinder', 'Sternchen', 'Abenteuer', 'Weltraum', 'Laserstrahl', 'Schutzschild', 'Übungsflug', 'Kometenflug',
@@ -184,7 +234,7 @@ const LEVELS = [
     ],
   },
   {
-    num: 10,
+    num: 12,
     name: 'Endgegner',
     shortDesc: 'Boss: Kosmokrator',
     hintText: 'Finale! Besiege den Endgegner Kosmokrator mit mindestens 90 %!',
@@ -207,9 +257,11 @@ const LEVELS = [
       'Schatztruhe', 'Piratenflagge', 'Kompassrose', 'Tiefseefisch', 'Leuchtfeuer', 'Nebelhorn', 'Signalrakete', 'Nachtwächter', 'Sternenjäger', 'Planetenring',
       'Weltraumflug', 'Kapselstart', 'Zündsequenz', 'Meisterstück', 'Siegeszug', 'Siegerkranz', 'Heldenmut', 'Finalkampf', 'Sternenreise', 'Krönungsfest',
     ],
-    dronePool: ['Ä', 'Ö', 'Ü', 'ß', 'Z', 'Y', 'X', 'Q'],
+    dronePool: ['Ä', 'Ö', 'Ü', 'ß', 'Z', 'Y', 'X', 'Q', 'J', 'K', 'V', 'W', 'F', 'G', 'H', 'P'],
   },
 ];
+
+const MAX_LEVEL = LEVELS.length;
 
 const EXPLOSION_COLORS = [
   '#fbbf24',
@@ -762,7 +814,7 @@ function recordPlayerRoundResult(player, levelNum, score, accuracy, won) {
   player.totalScore = total;
 
   let unlockedNext = false;
-  if (passedLevel && levelNum === player.unlockedLevel && levelNum < 10) {
+  if (passedLevel && levelNum === player.unlockedLevel && levelNum < MAX_LEVEL) {
     player.unlockedLevel = levelNum + 1;
     unlockedNext = true;
   }
@@ -1150,8 +1202,9 @@ function renderMenu() {
   renderSavedPlayers();
   levelGridEl.innerHTML = '';
 
-  for (const lvl of LEVELS) {
-    const unlocked = lvl.num <= unlockedLevel;
+  const visibleLevels = LEVELS.filter((lvl) => lvl.num <= unlockedLevel);
+
+  for (const lvl of visibleLevels) {
     const best = activePlayer && activePlayer.levelScores
       ? activePlayer.levelScores[lvl.num]
       : null;
@@ -1161,13 +1214,12 @@ function renderMenu() {
     card.className = 'level-card';
     if (lvl.isBoss) card.classList.add('is-boss');
     if (lvl.num === game.selectedLevel) card.classList.add('is-selected');
-    card.disabled = !unlocked;
     card.setAttribute('role', 'radio');
     card.setAttribute('aria-checked', String(lvl.num === game.selectedLevel));
 
     const numSpan = document.createElement('span');
     numSpan.className = 'level-num';
-    numSpan.textContent = lvl.isBoss ? 'Level 10 · Boss' : `Level ${lvl.num}`;
+    numSpan.textContent = lvl.isBoss ? `Level ${lvl.num} · Boss` : `Level ${lvl.num}`;
 
     const nameSpan = document.createElement('span');
     nameSpan.className = 'level-name';
@@ -1176,9 +1228,7 @@ function renderMenu() {
     const metaSpan = document.createElement('span');
     metaSpan.className = 'level-meta tabular';
 
-    if (!unlocked) {
-      metaSpan.textContent = `Gesperrt (ab 90 % in L${lvl.num - 1})`;
-    } else if (best && best.accuracy >= REQUIRED_ACCURACY) {
+    if (best && best.accuracy >= REQUIRED_ACCURACY) {
       metaSpan.classList.add('is-cleared');
       metaSpan.textContent = `Rekord: ${best.score} · ${best.accuracy} %`;
     } else if (best) {
@@ -1192,7 +1242,6 @@ function renderMenu() {
     card.appendChild(metaSpan);
 
     card.addEventListener('click', () => {
-      if (!unlocked) return;
       audio.ensureContext();
       game.selectedLevel = lvl.num;
       renderMenu();
@@ -1208,7 +1257,7 @@ function updateLevelPreview() {
   const cfg = getLevelConfig(game.selectedLevel);
   const mode = game.selectedMode;
   previewTitleEl.textContent = cfg.isBoss
-    ? `Level 10: ${cfg.name} (Finale)`
+    ? `Level ${cfg.num}: ${cfg.name} (Finale)`
     : `Level ${cfg.num}: ${cfg.name}`;
   const modeHint =
     mode === 'adult'
@@ -1352,7 +1401,7 @@ function updateHud() {
   hudPlayerEl.textContent = activePlayer
     ? `${activePlayer.name} (${getModeLabel(activePlayer.mode, true)})`
     : 'Spieler 1';
-  hudLevelEl.textContent = cfg.isBoss ? 'Level 10 · Endgegner' : `Level ${cfg.num}`;
+  hudLevelEl.textContent = cfg.isBoss ? `Level ${cfg.num} · Endgegner` : `Level ${cfg.num}`;
   hudWaveEl.textContent = cfg.isBoss
     ? `Boss-HP ${Math.max(0, cfg.totalTargets - game.defeatedCount)} / ${cfg.totalTargets}`
     : `${game.defeatedCount} / ${cfg.totalTargets}`;
@@ -1471,24 +1520,38 @@ function spawnEnemy() {
   const halfMargin = Math.max(44, plateWidth / 2 + 12);
   const marginX = Math.min(halfMargin, Math.max(44, game.width / 2 - 20));
   const usableWidth = Math.max(24, game.width - marginX * 2);
+  const metrics = getPlayfieldMetrics();
+  const topCheckY = metrics.hudHeight + 170;
 
   let spawnX = marginX + Math.random() * usableWidth;
-  for (let attempt = 0; attempt < 8; attempt++) {
+  let bestDist = -1;
+  for (let attempt = 0; attempt < 12; attempt++) {
     const candidate = marginX + Math.random() * usableWidth;
-    const tooClose = game.enemies.some(
-      (other) => other.y < 190 && Math.abs(other.x - candidate) < plateWidth + 24
-    );
-    if (!tooClose) {
+    const topEnemies = game.enemies.filter((other) => other.y < topCheckY);
+    const minDist =
+      topEnemies.length === 0
+        ? Infinity
+        : Math.min(...topEnemies.map((other) => Math.abs(other.x - candidate)));
+    if (minDist >= plateWidth + 24) {
       spawnX = candidate;
       break;
+    }
+    if (minDist > bestDist) {
+      bestDist = minDist;
+      spawnX = candidate;
     }
   }
 
   const lengthFactor =
     text.length > 1 ? Math.max(0.74, 1.05 - text.length * 0.03) : 1;
+  const shipSpeedBoost = isShip ? 1.2 : 1;
   const speed =
-    (cfg.baseSpeed + Math.random() * cfg.speedVariance) * lengthFactor;
+    (cfg.baseSpeed + Math.random() * cfg.speedVariance) *
+    lengthFactor *
+    shipSpeedBoost;
   const radius = isShip ? 22 : 24;
+  const spawnBehindHud = game.enemies.length >= 2;
+  const spawnY = spawnBehindHud ? -36 : Math.max(12, metrics.hudHeight - 10);
 
   game.enemies.push({
     id: game.nextEnemyId++,
@@ -1496,7 +1559,7 @@ function spawnEnemy() {
     typedIndex: 0,
     kind: isShip ? 'ship' : 'meteor',
     x: spawnX,
-    y: -36,
+    y: spawnY,
     speed,
     radius,
     rotation: Math.random() * Math.PI * 2,
@@ -1504,13 +1567,14 @@ function spawnEnemy() {
     verts: isShip ? null : createMeteorVertices(radius),
     hitFlash: 0,
     errorShake: 0,
+    spawnAlpha: spawnBehindHud ? 1 : 0.12,
   });
 
   game.spawnedCount += 1;
 }
 
 function initBoss() {
-  const cfg = getLevelConfig(10);
+  const cfg = getLevelConfig(MAX_LEVEL);
   const firstWord = drawNextQueuedWord(cfg, false);
   const metrics = getPlayfieldMetrics();
   game.boss = {
@@ -1545,10 +1609,12 @@ function initBoss() {
 }
 
 function spawnBossDrones() {
-  const cfg = getLevelConfig(10);
+  const cfg = getLevelConfig(MAX_LEVEL);
   const mode = getActiveMode();
-  const count = 2;
+  const minCount = game.boss && game.boss.hp <= 4 ? 4 : 3;
+  const count = minCount + Math.floor(Math.random() * (5 - minCount + 1));
   const used = new Set();
+  const halfSpread = Math.min(game.width * 0.36, 210);
 
   for (let i = 0; i < count; i++) {
     let raw = cfg.dronePool[Math.floor(Math.random() * cfg.dronePool.length)];
@@ -1559,15 +1625,17 @@ function spawnBossDrones() {
     }
     used.add(normalizeGermanChar(letter));
 
-    const offsetX = i === 0 ? -90 : 90;
+    const t = count === 1 ? 0 : (i / (count - 1)) * 2 - 1;
+    const offsetX = t * halfSpread;
+    const arcY = Math.abs(t) * 18;
     game.enemies.push({
       id: game.nextEnemyId++,
       text: letter,
       typedIndex: 0,
       kind: 'drone',
-      x: Math.min(game.width - 70, Math.max(70, game.boss.x + offsetX)),
-      y: game.boss.y + 42,
-      speed: cfg.baseSpeed + i * 8,
+      x: Math.min(game.width - 52, Math.max(52, game.boss.x + offsetX)),
+      y: game.boss.y + 38 + arcY,
+      speed: cfg.baseSpeed * 0.92 + (i % 3) * 6,
       radius: 20,
       rotation: 0,
       rotSpeed: 0,
@@ -1580,7 +1648,7 @@ function spawnBossDrones() {
 
 function spawnNextBossWord() {
   if (!game.boss) return;
-  const cfg = getLevelConfig(10);
+  const cfg = getLevelConfig(MAX_LEVEL);
   const nextWord = drawNextQueuedWord(cfg, false);
   game.boss.waitingDrones = false;
 
@@ -1751,7 +1819,7 @@ function startGame() {
   game.totalKeys = 0;
   game.defeatedCount = 0;
   game.spawnedCount = 0;
-  game.spawnTimerMs = cfg.spawnIntervalMs - 250;
+  game.spawnTimerMs = 0;
   game.activePlayMs = 0;
   game.wordQueue = cfg.num >= 6 ? shuffleArray(cfg.pool) : [];
 
@@ -1777,6 +1845,8 @@ function startGame() {
 
   if (cfg.isBoss) {
     initBoss();
+  } else {
+    spawnEnemy();
   }
 
   updateKeyboardUIState();
@@ -1869,7 +1939,7 @@ function finishRound(won) {
     audio.playLevelUp();
 
     if (cfg.isBoss) {
-      celebrationKickerEl.textContent = `Super, ${activePlayer.name}! Level 10 geschafft!`;
+      celebrationKickerEl.textContent = `Super, ${activePlayer.name}! Level ${cfg.num} geschafft!`;
       celebrationTitleEl.textContent = 'Endgegner besiegt!';
       celebrationSubEl.textContent =
         'Unglaublich! Du hast die ganze Galaxie gerettet!';
@@ -1922,17 +1992,17 @@ function showEndScreen() {
   statSpeedEl.textContent = `${res.cpm} Z/Min`;
   statComboEl.textContent = `${res.bestCombo}×`;
 
-  if (res.passedLevel && res.levelNum < 10) {
+  if (res.passedLevel && res.levelNum < MAX_LEVEL) {
     endUnlockNoteEl.textContent = res.unlockedNext
       ? `Neues Level für ${res.playerName} freigeschaltet: Level ${res.levelNum + 1}`
       : `Level ${res.levelNum + 1} steht für ${res.playerName} bereit!`;
     endUnlockNoteEl.classList.remove('hidden', 'is-locked');
-  } else if (!res.passedLevel && res.levelNum < 10) {
+  } else if (!res.passedLevel && res.levelNum < MAX_LEVEL) {
     endUnlockNoteEl.textContent = `Ziel zum Weiterkommen: mindestens ${REQUIRED_ACCURACY} % Trefferquote`;
     endUnlockNoteEl.classList.remove('hidden');
     endUnlockNoteEl.classList.add('is-locked');
   } else if (res.passedLevel && res.isBoss) {
-    endUnlockNoteEl.textContent = `${res.playerName} hat alle 10 Level gemeistert!`;
+    endUnlockNoteEl.textContent = `${res.playerName} hat alle ${MAX_LEVEL} Level gemeistert!`;
     endUnlockNoteEl.classList.remove('hidden', 'is-locked');
   } else {
     endUnlockNoteEl.classList.add('hidden');
@@ -1941,7 +2011,7 @@ function showEndScreen() {
   autoSavedTitleEl.textContent = `Automatisch gespeichert für ${res.playerName}`;
   autoSavedDetailEl.textContent = `Gesamthighscore: ${res.totalScore} Punkte · Gespeichert am ${res.savedDate}`;
 
-  const canGoNext = res.levelNum < 10 && res.unlockedLevel > res.levelNum;
+  const canGoNext = res.levelNum < MAX_LEVEL && res.unlockedLevel > res.levelNum;
   btnNextLevel.classList.toggle('hidden', !canGoNext);
   if (canGoNext) {
     btnNextLevel.textContent = `Weiter zu Level ${res.levelNum + 1}`;
@@ -2067,12 +2137,8 @@ function handleTypingKey(key) {
         return true;
       }
 
-      if (game.boss.hp % 2 === 0) {
-        game.boss.waitingDrones = true;
-        spawnBossDrones();
-      } else {
-        spawnNextBossWord();
-      }
+      game.boss.waitingDrones = true;
+      spawnBossDrones();
     } else if (target.kind === 'drone') {
       createParticles(target.x, target.y, 20, EXPLOSION_COLORS);
       game.shockwaves.push({
@@ -2121,6 +2187,19 @@ function handleTypingKey(key) {
     createParticles(target.x, target.y, 8, ['#34d399', '#38bdf8', '#fbbf24']);
     triggerShake(2.5);
     audio.playLetterHit();
+
+    // Bei Wörtern direkt beim ersten Treffer sicherstellen, dass mindestens 2 Gegner aktiv sind
+    const cfg = getLevelConfig(game.selectedLevel);
+    if (
+      !cfg.isBoss &&
+      target.typedIndex === 1 &&
+      target.text.length > 1 &&
+      game.enemies.length < 2 &&
+      game.spawnedCount < cfg.totalTargets
+    ) {
+      spawnEnemy();
+      game.spawnTimerMs = 0;
+    }
   }
 
   updateHud();
@@ -2272,7 +2351,7 @@ btnStart.addEventListener('click', () => {
 btnRetry.addEventListener('click', startGame);
 btnNextLevel.addEventListener('click', () => {
   const player = getActivePlayer();
-  if (player && game.selectedLevel < 10 && player.unlockedLevel > game.selectedLevel) {
+  if (player && game.selectedLevel < MAX_LEVEL && player.unlockedLevel > game.selectedLevel) {
     game.selectedLevel += 1;
   }
   startGame();
@@ -2414,11 +2493,19 @@ function update(dt) {
 
   if (!cfg.isBoss) {
     game.spawnTimerMs += dt * 1000;
-    if (game.spawnTimerMs >= cfg.spawnIntervalMs) {
+    const activeCount = game.enemies.length;
+    const targetInterval =
+      activeCount === 0
+        ? 110
+        : activeCount === 1
+          ? cfg.num >= 6
+            ? 500
+            : 360
+          : Math.round(cfg.spawnIntervalMs * 1.28);
+
+    if (game.spawnTimerMs >= targetInterval) {
       game.spawnTimerMs = 0;
       spawnEnemy();
-    } else if (game.enemies.length === 0 && game.spawnedCount < cfg.totalTargets) {
-      game.spawnTimerMs = Math.max(game.spawnTimerMs, cfg.spawnIntervalMs - 220);
     }
   } else if (game.boss) {
     if (game.boss.y < game.boss.targetY) {
@@ -2469,6 +2556,9 @@ function update(dt) {
     enemy.rotation += enemy.rotSpeed * dt;
     enemy.hitFlash = Math.max(0, enemy.hitFlash - dt);
     enemy.errorShake = Math.max(0, enemy.errorShake - dt);
+    if (typeof enemy.spawnAlpha === 'number' && enemy.spawnAlpha < 1) {
+      enemy.spawnAlpha = Math.min(1, enemy.spawnAlpha + dt * 5.2);
+    }
 
     if (enemy.kind !== 'boss' && enemy.y + enemy.radius >= shieldLineY) {
       if (game.lockedEnemyId === enemy.id) {
@@ -2900,12 +2990,16 @@ function render(elapsedSec) {
     }
 
     for (const enemy of game.enemies) {
+      const alpha = typeof enemy.spawnAlpha === 'number' ? enemy.spawnAlpha : 1;
+      ctx.save();
+      ctx.globalAlpha = alpha;
       if (enemy.kind === 'ship' || enemy.kind === 'drone') {
         drawAlienShip(enemy, elapsedSec);
       } else if (enemy.kind === 'meteor') {
         drawMeteor(enemy);
       }
       drawEnemyLabel(enemy, enemy.id === game.lockedEnemyId);
+      ctx.restore();
     }
 
     drawEffects();
